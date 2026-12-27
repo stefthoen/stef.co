@@ -1,77 +1,76 @@
 # stef.co
 
-The consultancy site of Stef Thoen, a static [Astro](https://astro.build) site. It
-was a Gatsby 2 site until October 2026; the port kept the content and the design as
-they were.
+The site of Stef Thoen, a static [Astro](https://astro.build) site on Cloudflare.
+English, Dutch and French.
 
 ## Working on it
 
 ```
 npm install
-npm run dev       # http://localhost:4321
-npm run check     # check types and build to dist/
-npm run preview   # look at the built site
-npm run format    # prettier
+npm run dev             # http://localhost:4321
+npm run check           # check types and build to dist/
+npm run storybook       # every component on its own, http://localhost:6006
+npm run test-storybook  # the stories as browser tests
+npm run test-worker     # the redirects of the Worker
+npm run format          # prettier
 ```
 
-Needs Node 22.12 or newer.
+Needs Node 22.12 or newer. On NixOS, point `CHROMIUM_PATH` at the system's Chromium
+for `test-storybook`.
 
 ## Where things are
 
-| Path                       | What                                                          |
-| -------------------------- | ------------------------------------------------------------- |
-| `src/pages/index.astro`    | The home page in Dutch, at `/`                                |
-| `src/pages/en/index.astro` | The home page in English, at `/en/`                           |
-| `src/pages/404.astro`      | The page for an address that doesn't exist (English)          |
-| `src/layouts/Base.astro`   | The frame of every page: head, contact box, flag, footer      |
-| `src/components/`          | The blocks the pages are built from                           |
-| `src/styles/site.css`      | The whole design: tokens, typography, one block per component |
-| `src/data/site.ts`         | Site title and Twitter handle                                 |
-| `src/data/ui.ts`           | The short texts every page shares, in both languages          |
-| `src/images/`, `src/svgs/` | Photo, screenshots, icons and flags; Astro resizes the images |
-| `public/`                  | Favicons, copied as they are                                  |
-| `worker/index.js`          | Redirects www and plain http to the main domain               |
+| Path                    | What                                                        |
+| ----------------------- | ----------------------------------------------------------- |
+| `src/pages/`            | The routes; `[...lang]` builds each page in three languages |
+| `src/layouts/`          | The document around every page: head, theme, hreflang       |
+| `src/components/pages/` | Whole pages, put together from the other components         |
+| `src/i18n/home.ts`      | The text of the homepage and the footer                     |
+| `src/i18n/ui.ts`        | Menus, page descriptions and labels                         |
+| `src/data/ai.ts`        | The text of `/ai/`                                          |
+| `src/data/work.ts`      | The rows of "Work"                                          |
+| `src/data/cases.ts`     | The text of the case pages                                  |
+| `src/content/blog/`     | The posts, in Markdown, English only                        |
+| `src/data/posts.ts`     | Posts that are announced but not written yet                |
+| `src/styles/`           | The design tokens (day and night) and a few global rules    |
+| `worker/index.js`       | Redirects: www, http, `/en/` and the visitor's language     |
 
-## Two languages
+The types make sure that a text that is missing in one language fails the check.
 
-The home page exists in Dutch and in English. Each language has its own page file
-with the full text, so a change to one needs the same change in the other. The
-texts in the contact box and the footer are in `src/data/ui.ts`.
+## Languages
 
-A page that passes `alternate` to `Base` gets a flag in the top right corner that
-links to the same page in the other language:
+English sits at `/`, Dutch at `/nl/`, French at `/fr/`. On a first visit to `/` the
+Worker follows the browser's languages. A language picked in the menu goes in a cookie
+and wins after that. `npm run dev` doesn't run the Worker; for that, build and run
+`npx wrangler dev --local-upstream localhost`.
 
-```astro
-<Base lang="nl" alternate="/en/">
-```
+## Local settings
 
-The 404 page is in English only and has no flag.
+These go in a `.env` file, which is not in git.
+
+| Setting         | What                                                               |
+| --------------- | ------------------------------------------------------------------ |
+| `VARIANT=full`  | Builds the fuller version of the site instead of the quiet one     |
+| `ADVISERS_NAME` | Shows a client by name that the site otherwise shows by its sector |
+
+Photos in `src/assets/photos/private/` are not in git either; the footer shows them
+when they are there.
 
 ## Whitespace in templates
 
 Astro 7 treats whitespace like JSX: a line break between text and a tag is dropped.
-Where a space is needed across a line break, write `{" "}`, as in
-
-```astro
-Op basis van het ontwerp van <a href="https://www.panton.nl">Panton</a> heb ik
-...
-```
-
-Prettier keeps these in place.
+Where a space is needed across a line break, write `{" "}`. Prettier keeps these in
+place.
 
 ## Deploying
 
-The site runs on Cloudflare as a Worker with static assets (`wrangler.jsonc`). For
-this `wrangler` has to be logged in to the Cloudflare account that holds the stef.co
-zone.
+The site runs as a Worker with static assets (`wrangler.jsonc`). `wrangler` has to be
+logged in to the Cloudflare account that holds the stef.co zone.
 
 ```
-npm run deploy                                  # check, build and put it live
-npm run check && npx wrangler versions upload   # a preview only, live stays as it is
+npm run preview-upload   # a preview at its own address, live stays as it is
+npm run deploy           # check, build and put it live
 ```
-
-`versions upload` prints an address for that one version. The Worker also answers on
-<https://stef-co.stef-cloudflare.workers.dev>.
 
 stef.co and www.stef.co are routes on the Worker; each needs a proxied DNS record in
-Cloudflare. `worker/index.js` sends www and plain http to <https://stef.co>.
+Cloudflare. The component catalogue has its own Worker, see `wrangler.storybook.jsonc`.
