@@ -1,0 +1,17 @@
+---
+/** A post page with the sample post. */
+import type { ThemeMode } from "../../components/site/theme-toggle"
+import PageShell from "../../components/pages/PageShell.astro"
+import PostSample from "./PostSample.astro"
+
+interface Props {
+  date?: Date
+  themeMode?: ThemeMode
+}
+
+const { date, themeMode } = Astro.props
+---
+
+<PageShell active="blog" date={date} themeMode={themeMode}>
+  <PostSample />
+</PageShell>

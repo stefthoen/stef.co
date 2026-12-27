@@ -1,0 +1,106 @@
+/*
+ * Design tokens of the new site (round 7 of the design: the Morvan
+ * magazine with terminal parts). Day is the default; night follows the
+ * system, or data-theme on any ancestor when the visitor picked one.
+ */
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
+:root,
+[data-theme="light"] {
+  /* paper and ink */
+  --bg: #f1ebdd;
+  --sunk: #e8dfcb;
+  --card: #f7f2e7;
+  --ink: #2f2a22;
+  --muted: #4a4337;
+  --faint: #6b6253;
+  --line: #c9bfa8;
+  --rule: #2f2a22;
+  /* colour */
+  --accent: #b5502b; /* terracotta */
+  --green: #2f4a3a;
+  --hill: #6b8f71; /* thin contour lines */
+  --btn: #2f4a3a;
+  --btn-ink: #f7f2e7;
+  /* paper grain */
+  --grain-opacity: 0.26;
+  --grain-blend: multiply;
+  /* terminal */
+  --term-bg: #17150f;
+  --term-line: #3a3529;
+  /* Behind client logos: none by day, a light plate at night. */
+  --logo-plate: transparent;
+  --logo-pad: 0;
+  --shadow-term: 0 24px 50px rgb(20 16 8 / 0.28);
+}
+
+[data-theme="dark"] {
+  --bg: #191712;
+  --sunk: #2a261e;
+  --card: #211e17;
+  --ink: #ede6d6;
+  --muted: #cfc6b3;
+  --faint: #a89f8c;
+  --line: #3a3529;
+  --rule: #ede6d6;
+  --accent: #e58a5e;
+  --green: #9cc3a4;
+  --hill: #6f8a72;
+  --btn: #e58a5e;
+  --btn-ink: #191712;
+  --grain-opacity: 0.12;
+  --grain-blend: screen;
+  --term-bg: #0e0d0a;
+  --term-line: #2e2a21;
+  --logo-plate: #f1ebdd;
+  --logo-pad: 4px 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191712;
+    --sunk: #2a261e;
+    --card: #211e17;
+    --ink: #ede6d6;
+    --muted: #cfc6b3;
+    --faint: #a89f8c;
+    --line: #3a3529;
+    --rule: #ede6d6;
+    --accent: #e58a5e;
+    --green: #9cc3a4;
+    --hill: #6f8a72;
+    --btn: #e58a5e;
+    --btn-ink: #191712;
+    --grain-opacity: 0.12;
+    --grain-blend: screen;
+    --term-bg: #0e0d0a;
+    --term-line: #2e2a21;
+    --logo-plate: #f1ebdd;
+    --logo-pad: 4px 8px;
+  }
+}
+
+:root {
+  /* the terminal looks the same by day and by night */
+  --term-ink: #e9e3d3;
+  --term-muted: #9a927f;
+  --term-off: #5e584b;
+  --term-hover: #2a2620;
+  --amber: #f2a541;
+  --lime: #9fd356;
+  --status-ink: #17150f;
+
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --wrap-max: 1200px;
+  /* Space above each homepage section: wide, so the page breathes. */
+  --section-gap: 132px;
+  --section-gap-sm: 84px;
+  --wrap-pad: clamp(16px, 4vw, 40px);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

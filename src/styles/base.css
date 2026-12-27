@@ -1,0 +1,139 @@
+/*
+ * Global rules of the new site, on top of the tokens. Kept small: every
+ * component styles itself. Layout switches at 720px of the page width,
+ * measured on .site (a size container), so a story in a 375px frame
+ * shows the mobile layout without changing the browser window.
+ */
+@import "./tokens.css";
+
+.site {
+  container: site / inline-size;
+  position: relative;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper grain over the whole page: noise from an SVG filter. */
+.site::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+.site > * {
+  position: relative;
+  z-index: 1;
+}
+
+.site :where(h1, h2, h3, p, ul, ol, figure, blockquote) {
+  margin: 0;
+}
+
+.site :where(a) {
+  color: inherit;
+}
+
+.site :where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Content width; the padding narrows on a phone. */
+.wrap {
+  max-width: var(--wrap-max);
+  margin: 0 auto;
+  padding-inline: var(--wrap-pad);
+  box-sizing: border-box;
+}
+
+@container site (width < 720px) {
+  .wrap {
+    padding-inline: 20px;
+  }
+}
+
+.band {
+  margin-top: var(--section-gap-sm);
+  background: var(--sunk);
+  box-shadow: 0 0 0 100vmax var(--sunk);
+  clip-path: inset(0 -100vmax);
+  padding-bottom: var(--section-gap);
+}
+
+@container site (width < 720px) {
+  .band {
+    margin-top: 48px;
+    padding-bottom: var(--section-gap-sm);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- motion ---------- */
+
+/* Headlines and intros rise in. Use --delay for a stagger. */
+.rise {
+  animation: rise 0.8s var(--ease-out) var(--delay, 0s) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* An underline that draws from the left on hover; .is-on keeps it. */
+.draw-line {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.3s;
+}
+
+.draw-line:hover,
+.draw-line:focus-visible,
+.draw-line.is-on {
+  background-size: 100% 1.5px;
+}
+
+/*
+ * Reduced motion: everything stands still in its final state. The same
+ * rules apply under [data-motion="reduce"], so Storybook can show that
+ * state without changing the system setting.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,0 +1,24 @@
+---
+/** The sample post from the design, to show Prose and PostArticle. */
+import { SAMPLE_POST } from "./posts"
+import PostArticle from "../../components/blog/PostArticle.astro"
+import Prose from "../../components/blog/Prose.astro"
+import PostBody from "./PostBody.astro"
+
+interface Props {
+  /** Only the prose, without header and author. */
+  proseOnly?: boolean
+}
+
+const { proseOnly = false } = Astro.props
+---
+
+{proseOnly ? (
+  <Prose>
+    <PostBody />
+  </Prose>
+) : (
+  <PostArticle post={SAMPLE_POST}>
+    <PostBody />
+  </PostArticle>
+)}

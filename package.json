@@ -15,16 +15,42 @@
     "check": "astro check && astro build",
     "format": "prettier --write .",
     "astro": "astro",
-    "deploy": "npm run check && npx wrangler deploy"
+    "deploy": "npm run check && wrangler deploy",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test-storybook": "vitest --config vitest.storybook.config.ts --run",
+    "deploy-storybook": "npm run build-storybook && wrangler deploy --config wrangler.storybook.jsonc",
+    "test-worker": "node --test worker/*.test.js",
+    "preview-upload": "npm run check && wrangler versions upload"
   },
   "dependencies": {
-    "astro": "^7.3.5",
-    "normalize.css": "^8.0.1"
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "astro": "7.5.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "prettier": "^3.9.0",
-    "prettier-plugin-astro": "^1.1.0",
-    "typescript": "^6.0.3"
+    "@astrojs/check": "0.9.12",
+    "@storybook-astro/framework": "2.0.0",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/addon-vitest": "11.0.5",
+    "@storybook/builder-vite": "11.0.5",
+    "@types/node": "24.19.5",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.0",
+    "prettier": "3.9.0",
+    "prettier-plugin-astro": "1.1.0",
+    "storybook": "11.0.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  },
+  "overrides": {
+    "@astrojs/astro2tsx": "0.1.2"
   }
 }

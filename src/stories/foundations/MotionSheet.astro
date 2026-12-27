@@ -1,0 +1,133 @@
+---
+/**
+ * Storybook only: what moves, from the note "What moves" on the design
+ * canvas, and what each part looks like with reduced motion.
+ */
+const items = [
+  [
+    "Contour lines",
+    "The lines every 100 m draw themselves, the thin lines fade in, a pin on the highest point pulses.",
+    "All lines visible, no pulse.",
+    "ContourMap",
+  ],
+  [
+    "Headlines and intros",
+    "Rise in on load, one after the other (.rise with --delay).",
+    "Just there.",
+    "Hero, section heads",
+  ],
+  [
+    "Terminal parts",
+    "The prompt types itself, agent lines appear one by one, a cursor blinks, the progress bar fills.",
+    "The full log, no cursor.",
+    "WorkflowSteps, TmuxPanes, ToolList",
+  ],
+  [
+    "Work rows and post rows",
+    "On hover the row shifts right, the name turns italic in terracotta, the arrow moves.",
+    "Only the colour changes.",
+    "WorkRow, PostCard",
+  ],
+  [
+    "Links",
+    "An underline draws from the left (.draw-line).",
+    "The underline appears at once.",
+    "everywhere",
+  ],
+  [
+    "Theme switch",
+    "The sun turns slowly; the moon has a star.",
+    "The sun stands still.",
+    "ThemeToggle",
+  ],
+  [
+    "Language menu",
+    "Unfolds like paper.",
+    "Opens at once.",
+    "LangMenu, mobile menu",
+  ],
+  [
+    "Footer print",
+    "The tilted photo of the house straightens on hover.",
+    "It stays tilted.",
+    "SiteFooter",
+  ],
+]
+---
+
+<div class="wrap">
+  <p class="lede">
+    Every animation is CSS, with a few lines of JavaScript at most. With
+    <code>prefers-reduced-motion: reduce</code> (or the toolbar's "Reduced
+    motion", which sets <code>data-motion="reduce"</code>) everything stands
+    still in its final state.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>What</th>
+        <th>Moves</th>
+        <th>Reduced motion</th>
+        <th>Where</th>
+      </tr>
+    </thead>
+    <tbody>
+      {items.map(([what, moves, still, where]) => (
+        <tr>
+          <th scope="row">{what}</th>
+          <td>{moves}</td>
+          <td>{still}</td>
+          <td class="where">{where}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .lede {
+    max-width: 720px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: 1.5;
+  }
+  thead th {
+    text-align: left;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+    border-bottom: 3px solid var(--rule);
+    padding: 8px 12px 8px 0;
+  }
+  tbody th {
+    text-align: left;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 20px;
+    vertical-align: top;
+  }
+  tbody :is(th, td) {
+    border-bottom: 1px solid var(--line);
+    padding: 12px 12px 12px 0;
+    vertical-align: top;
+  }
+  td {
+    color: var(--muted);
+  }
+  .where {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--faint);
+  }
+</style>

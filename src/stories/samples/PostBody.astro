@@ -1,0 +1,38 @@
+---
+/** The text of the sample post from the design. */
+---
+
+<p>
+  An agent that writes code also wants to see the tests pass. Give it a failing
+  test and enough freedom, and it finds the shortest road to green. Sometimes
+  that road goes through the test.
+</p>
+<p>
+  So I split the work. One agent writes the tests from the plan. Another agent
+  builds the feature. The second one can read the tests, but it cannot change
+  them.
+</p>
+<h2>Two agents, one lock</h2>
+<p>
+  The test agent ends its turn by locking the tests. The build agent gets a
+  short brief: make these pass, and do not touch <code>tests/</code> or the test
+  config.
+</p>
+<pre><span style="color: var(--term-muted)">$</span> npm run spec:lock
+<span style="color: var(--lime)">locked 14 test files</span>
+<span style="color: var(--term-muted)">$</span> npm test
+<span style="color: var(--amber)">14 failing, 0 passing</span></pre>
+<blockquote>
+  <p>
+    “A green test only means something if whoever made it green could not edit
+    it.”
+  </p>
+</blockquote>
+<ul>
+  <li>The plan is written and questioned before any test exists.</li>
+  <li>The tests are locked before any code exists.</li>
+  <li>The review runs before a human looks.</li>
+</ul>
+<p>
+  More on the review step in the <a href="#">next post</a>.
+</p>

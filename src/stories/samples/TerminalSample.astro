@@ -1,0 +1,66 @@
+---
+/** Storybook only: TerminalBox with a short log inside, at page width. */
+import TerminalBox from "../../components/site/TerminalBox.astro"
+
+interface Props {
+  title: string
+  status?: boolean
+  stamp?: string
+}
+
+const props = Astro.props
+---
+
+<div class="wrap">
+  <TerminalBox {...props}>
+    <div class="log">
+      <p class="muted">$ cat ticket-367.log</p>
+      <p class="head">
+        how-i-work <span class="muted">--every-ticket</span>
+      </p>
+      <p>
+        <span class="done">[✓]</span> plan-in-the-ticket
+      </p>
+      <p>
+        <span class="busy">[●]</span> local-review
+      </p>
+      <p>
+        <span class="off">[ ]</span> the-pr
+      </p>
+    </div>
+  </TerminalBox>
+</div>
+
+<style>
+  .log {
+    padding: 28px 32px 20px;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .head {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 4px 0 10px;
+  }
+  .muted {
+    color: var(--term-muted);
+    font-weight: 400;
+  }
+  .head .muted {
+    font-size: inherit;
+    font-weight: 400;
+  }
+  p:first-child {
+    font-size: 14px;
+  }
+  .done {
+    color: var(--lime);
+  }
+  .busy {
+    color: var(--amber);
+  }
+  .off {
+    color: var(--term-off);
+  }
+</style>

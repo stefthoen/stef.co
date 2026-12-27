@@ -1,0 +1,53 @@
+---
+// Wraps every story on the server: the theme, the page width and reduced
+// motion are part of the rendered story, so a night story stays night on
+// a docs page that also shows day ones.
+import "../src/styles/base.css"
+
+interface Props {
+  theme?: "light" | "dark"
+  /** Page width in px; 375 shows the mobile layout. */
+  width?: number
+  /** "reduce" shows every animation in its final state. */
+  motion?: "full" | "reduce"
+  /** Leave out the padding around the story, for whole pages. */
+  bleed?: boolean
+  /** Put the story against the right edge, for menus that open leftwards. */
+  alignEnd?: boolean
+}
+
+const {
+  theme = "light",
+  width,
+  motion = "full",
+  bleed = false,
+  alignEnd = false,
+} = Astro.props
+---
+
+<div
+  class:list={["site", "story-frame", { bleed, "align-end": alignEnd }]}
+  data-theme={theme}
+  data-theme-root
+  data-motion={motion}
+  style={width ? `max-width: ${width}px` : undefined}
+>
+  <slot />
+</div>
+
+<style>
+  .story-frame {
+    padding: 24px 0 56px;
+  }
+  .story-frame.align-end {
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 40px;
+  }
+  .story-frame.bleed {
+    padding: 0;
+  }
+  .story-frame[style] {
+    outline: 1px solid var(--line);
+  }
+</style>

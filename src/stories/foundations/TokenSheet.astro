@@ -1,0 +1,137 @@
+---
+/** Storybook only: the design tokens as swatches and type samples. */
+const colours = [
+  ["--bg", "paper"],
+  ["--sunk", "sunken paper, footer"],
+  ["--card", "card, featured service"],
+  ["--ink", "text"],
+  ["--muted", "body text"],
+  ["--faint", "notes, captions"],
+  ["--line", "thin lines"],
+  ["--rule", "heavy rules"],
+  ["--accent", "terracotta"],
+  ["--green", "green, contour lines every 100 m"],
+  ["--hill", "thin contour lines"],
+  ["--btn", "button"],
+]
+const terminal = [
+  ["--term-bg", "terminal"],
+  ["--term-line", "terminal lines"],
+  ["--term-ink", "terminal text"],
+  ["--term-muted", "terminal notes"],
+  ["--amber", "status bar, busy"],
+  ["--lime", "done"],
+]
+const fonts = [
+  ["--font-serif", "Fraunces", "Headlines, numbers and italic notes"],
+  ["--font-sans", "Inter", "Body text, navigation and buttons"],
+  ["--font-mono", "JetBrains Mono", "The terminal parts"],
+]
+---
+
+<div class="wrap sheet">
+  <h2>Colour</h2>
+  <ul class="swatches">
+    {colours.map(([name, use]) => (
+      <li>
+        <span class="chip" style={`background: var(${name})`} />
+        <code>{name}</code>
+        <span>{use}</span>
+      </li>
+    ))}
+  </ul>
+  <h2>
+    Terminal{" "}
+    <small>the same by day and by night, apart from the background</small>
+  </h2>
+  <ul class="swatches">
+    {terminal.map(([name, use]) => (
+      <li>
+        <span class="chip" style={`background: var(${name})`} />
+        <code>{name}</code>
+        <span>{use}</span>
+      </li>
+    ))}
+  </ul>
+  <h2>Type</h2>
+  <ul class="fonts">
+    {fonts.map(([name, family, use]) => (
+      <li style={`font-family: var(${name})`}>
+        <span class="sample">
+          {family} <em>Morvan</em> 20+
+        </span>
+        <code>{name}</code> · <span>{use}</span>
+      </li>
+    ))}
+  </ul>
+  <h2>Paper grain</h2>
+  <p class="grain-note">
+    Noise from an SVG filter over every page (<code>.site::before</code>):
+    opacity <code>--grain-opacity</code>, blend <code>--grain-blend</code>.
+    Multiply by day, screen by night.
+  </p>
+</div>
+
+<style>
+  .sheet h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 36px;
+    margin: 32px 0 12px;
+    border-bottom: 3px solid var(--rule);
+    padding-bottom: 8px;
+  }
+  .sheet h2:first-child {
+    margin-top: 0;
+  }
+  small {
+    font-size: 15px;
+    font-style: italic;
+    color: var(--faint);
+  }
+  .swatches {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px 24px;
+  }
+  .swatches li {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .chip {
+    height: 56px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .fonts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+    color: var(--muted);
+  }
+  .sample {
+    display: block;
+    font-size: 44px;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .sample em {
+    color: var(--green);
+    font-weight: 300;
+  }
+  .grain-note {
+    max-width: 640px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

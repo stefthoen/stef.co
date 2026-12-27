@@ -4,3 +4,7 @@ dist/
 .wrangler/
 .env*
 .DS_Store
+storybook-static
+# photos whose use is not cleared yet; see SiteFooter.astro
+src/assets/photos/private/
+*storybook.log
