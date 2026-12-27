@@ -1,0 +1,19 @@
+---
+/** The list of posts. English only. */
+import type { ThemeMode } from "../site/theme-toggle"
+import type { PostSummary } from "../../data/posts"
+import PostList from "../blog/PostList.astro"
+import PageShell from "./PageShell.astro"
+
+interface Props {
+  posts: PostSummary[]
+  date?: Date
+  themeMode?: ThemeMode
+}
+
+const { posts, date, themeMode } = Astro.props
+---
+
+<PageShell active="blog" date={date} themeMode={themeMode}>
+  <PostList posts={posts} />
+</PageShell>

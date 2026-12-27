@@ -1,0 +1,37 @@
+---
+/** /ai: the offer and the way of working behind it. */
+import type { ThemeMode } from "../site/theme-toggle"
+import { CALM } from "../../data/site"
+import type { Lang } from "../../i18n/ui"
+import { inAllLangs } from "../../lib/routes"
+import AiHero from "../ai/AiHero.astro"
+import AudienceList from "../ai/AudienceList.astro"
+import ToolList from "../ai/ToolList.astro"
+import WorkflowStepsLong from "../ai/WorkflowStepsLong.astro"
+import ContactBlock from "../home/ContactBlock.astro"
+import ServiceList from "../home/ServiceList.astro"
+import PageShell from "./PageShell.astro"
+
+interface Props {
+  lang?: Lang
+  date?: Date
+  themeMode?: ThemeMode
+}
+
+const { lang = "en", date, themeMode } = Astro.props
+---
+
+<PageShell
+  lang={lang}
+  active="how"
+  date={date}
+  themeMode={themeMode}
+  alternates={inAllLangs("ai/")}
+>
+  <AiHero lang={lang} />
+  <AudienceList lang={lang} />
+  <WorkflowStepsLong lang={lang} />
+  <ToolList lang={lang} />
+  <ServiceList lang={lang} onAiPage calm={CALM} />
+  <ContactBlock lang={lang} />
+</PageShell>

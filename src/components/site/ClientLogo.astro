@@ -1,0 +1,39 @@
+---
+/** A client's logo as a vector; nothing for a client without one. */
+interface Props {
+  /** Path of the SVG. */
+  src?: string | null
+  /** Height in px: 22 on a phone, 26 in the work list, 34 on a case page. */
+  size?: number
+  /** Leave empty when the client's name stands next to the logo. */
+  alt?: string
+}
+
+const { src, size = 26, alt = "" } = Astro.props
+---
+
+{src && (
+  <img
+    class="logo"
+    src={src}
+    alt={alt}
+    style={`--size: ${size}px`}
+    loading="lazy"
+    decoding="async"
+  />
+)}
+
+<style>
+  .logo {
+    display: block;
+    height: var(--size);
+    width: auto;
+    max-width: calc(var(--size) * 3);
+    object-fit: contain;
+    /* At night a light plate keeps dark logos (Quai) readable. */
+    box-sizing: content-box;
+    padding: var(--logo-pad);
+    background: var(--logo-plate);
+    border-radius: 6px;
+  }
+</style>

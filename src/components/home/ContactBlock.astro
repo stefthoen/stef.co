@@ -1,0 +1,99 @@
+---
+/**
+ * The big question at the end: "What can I help you with?", with the
+ * last words in terracotta (which words differs per language), the call
+ * button and the e-mail address.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import { CALL_HREF, CONTACT_EMAIL } from "../../lib/routes"
+import Button from "../site/Button.astro"
+
+interface Props {
+  lang?: Lang
+  ctaHref?: string
+}
+
+const { lang = "en", ctaHref = CALL_HREF } = Astro.props
+const t = HOME[lang].contact
+const [before] = t.title.split(t.em)
+---
+
+<section class="contact wrap" id="contact" aria-labelledby="contact-title">
+  <div class="grid">
+    <h2 id="contact-title">
+      {before}
+      <em>{t.em}</em>
+    </h2>
+    <div>
+      <p class="text">{t.text}</p>
+      <Button href={ctaHref} tone="accent">
+        {t.cta}
+      </Button>
+      <p class="mail">
+        <a href={`mailto:${CONTACT_EMAIL}`} class="draw-line">
+          {CONTACT_EMAIL}
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-top: var(--section-gap);
+  }
+
+  .grid {
+    border-top: 3px solid var(--rule);
+    padding-top: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 24px 48px;
+    align-items: end;
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 80px;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  em {
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .text {
+    margin-bottom: 20px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .mail {
+    margin-top: 16px;
+  }
+
+  .mail a {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-style: italic;
+  }
+
+  @container site (width < 720px) {
+    .contact {
+      padding-top: var(--section-gap-sm);
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 28px;
+    }
+    h2 {
+      font-size: 44px;
+    }
+  }
+</style>

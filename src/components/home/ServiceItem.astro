@@ -1,0 +1,203 @@
+---
+/**
+ * One service: roman numeral and label, title, text, price (with the
+ * introductory-price stamp where it applies) and a "More" link. The
+ * featured one sits on a paper panel with contour lines fading in below.
+ * Code review for founders answers two worries a founder has, a line each.
+ * Calm: no stamp, no worries and no contour field; the list says the
+ * introductory price once.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import ContourField from "../site/ContourField.astro"
+import IntroStamp from "./IntroStamp.astro"
+
+interface Props {
+  lang?: Lang
+  /** Index in the list of services: 0 is "Hire me". */
+  index: number
+  featured?: boolean
+  href?: string
+  /** Text of the link; "More" when the service has more on /ai. */
+  linkText?: string
+  /** The quieter variant of the homepage. */
+  calm?: boolean
+}
+
+const {
+  lang = "en",
+  index,
+  featured = false,
+  href = "#contact",
+  linkText,
+  calm = false,
+} = Astro.props
+const t = HOME[lang].services
+const s = t.items[index]
+const numeral = ["I", "II", "III", "IV"][index]
+---
+
+<article class:list={["service", { featured, calm }]}>
+  <p class="label">
+    <span class="numeral">{numeral}.</span>
+    <span>{s.label}</span>
+  </p>
+  <h3>{s.title}</h3>
+  <p class="text">{s.text}</p>
+  {!calm && "worries" in s && s.worries && (
+    <dl class="worries">
+      {s.worries.map(({ q, a }) => (
+        <div>
+          <dt>{q}</dt>
+          <dd>{a}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+  <p class="price">
+    <span class="amount">{s.price}</span>
+    {s.introPrice && !calm && <IntroStamp lang={lang} />}
+  </p>
+  <a href={href} class="more draw-line">
+    {linkText ?? t.more}
+  </a>
+  {featured && !calm && (
+    <div class="field">
+      <ContourField height={220} fade />
+    </div>
+  )}
+</article>
+
+<style>
+  .worries {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .worries dt {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .worries dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .service {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule);
+    transition: transform 0.2s;
+  }
+
+  .service:hover {
+    transform: translateY(-3px);
+  }
+
+  .label {
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-weight: 600;
+  }
+
+  .numeral {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .text {
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .price {
+    margin-top: auto;
+    padding-top: 18px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+
+  .amount {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 500;
+  }
+
+  .more {
+    align-self: flex-start;
+    margin-top: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .featured {
+    align-self: stretch;
+    border-top: 3px solid var(--accent);
+    padding: 28px 28px 0;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Without the contour field the panel needs its own room below. */
+  .featured.calm {
+    padding-bottom: 28px;
+  }
+
+  .featured h3 {
+    font-size: 38px;
+  }
+
+  .featured .text {
+    font-size: 18px;
+  }
+
+  .featured .price {
+    margin-top: 18px;
+    padding-top: 0;
+  }
+
+  .field {
+    margin: auto -28px 0;
+    padding-top: 28px;
+    opacity: 0.6;
+  }
+
+  @container site (width < 720px) {
+    .service {
+      padding-top: 24px;
+    }
+    .featured {
+      border-top: 1px solid var(--rule);
+      padding: 24px 0 28px;
+      background: none;
+      overflow: visible;
+    }
+    .featured h3 {
+      font-size: 28px;
+    }
+    .field {
+      display: none;
+    }
+  }
+</style>

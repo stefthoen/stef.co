@@ -1,0 +1,64 @@
+---
+/** A whole post: header, then the author on the left and the prose in the middle. */
+import type { PostSummary } from "../../data/posts"
+import PostHeader from "./PostHeader.astro"
+import Prose from "./Prose.astro"
+
+interface Props {
+  post: PostSummary
+}
+
+const { post } = Astro.props
+---
+
+<article class="post wrap">
+  <PostHeader post={post} />
+  <div class="columns">
+    <aside class="author">
+      <p class="name">Stef Thoen</p>
+      <p>AI-first developer, Morvan</p>
+    </aside>
+    <Prose>
+      <slot />
+    </Prose>
+  </div>
+</article>
+
+<style>
+  .post {
+    padding-top: 40px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr);
+    gap: 32px;
+    padding-top: 36px;
+    border-top: 3px solid var(--rule);
+  }
+
+  .author {
+    font-size: 14px;
+    color: var(--faint);
+    line-height: 1.6;
+  }
+
+  .name {
+    margin-bottom: 4px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  @container site (width < 720px) {
+    .post {
+      padding-top: 24px;
+    }
+    .columns {
+      grid-template-columns: 1fr;
+    }
+    .author {
+      display: none;
+    }
+  }
+</style>

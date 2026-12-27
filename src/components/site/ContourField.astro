@@ -1,0 +1,35 @@
+---
+/**
+ * A square of contour lines as decoration: under the featured service and
+ * on the 404 page. Without a label it is hidden from screen readers.
+ */
+import ContourMap from "./ContourMap.astro"
+
+interface Props {
+  label?: string
+  /** Height in px; the lines fill it, cropped from the middle. */
+  height?: number
+  /** Fade in from the top, as under the featured service. */
+  fade?: boolean
+}
+
+const { label, height, fade = false } = Astro.props
+---
+
+<div
+  class:list={["contour-field", { fade }]}
+  style={height ? `--field-height: ${height}px` : undefined}
+>
+  <ContourMap name="square" label={label} pin={false} />
+</div>
+
+<style>
+  .contour-field :global(svg) {
+    height: var(--field-height, auto);
+  }
+
+  .fade {
+    -webkit-mask-image: linear-gradient(transparent, #000 45%);
+    mask-image: linear-gradient(transparent, #000 45%);
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+/**
+ * Three agent sessions side by side, as in tmux: build, grill and review.
+ * Their lines appear one by one and a cursor blinks at the end. On a phone
+ * only the build pane is shown. With reduced motion the whole log is there
+ * at once, without the cursor.
+ */
+interface Props {
+  /** Accessible description of the picture. */
+  label?: string
+}
+
+const {
+  label = "Three agent sessions working side by side: build, grill and review",
+} = Astro.props
+
+type Line = { text: string; at: number; tone?: "muted" | "ok" | "ask" }
+
+const build: Line[] = [
+  { text: "› reading plan.md", at: 0.6, tone: "muted" },
+  { text: "› 14 tests locked, 0 passing", at: 1.2, tone: "muted" },
+  { text: "› edit src/profile/form.tsx", at: 1.8 },
+  { text: "› edit src/profile/schema.ts", at: 2.4 },
+  { text: "✓ 14 passing", at: 3, tone: "ok" },
+  { text: "› tests/ untouched ✓", at: 3.4 },
+]
+const grill: Line[] = [
+  { text: "Q3/7 Who may edit", at: 1, tone: "muted" },
+  { text: "an archived event?", at: 1, tone: "muted" },
+  { text: "A organisers only", at: 2.2 },
+]
+const review: Line[] = [
+  { text: "2 findings", at: 1.5, tone: "muted" },
+  { text: "fixed in 2 commits", at: 2.8 },
+  { text: "✓ clean", at: 3.4, tone: "ok" },
+]
+---
+
+<div class="tmux" role="img" aria-label={label}>
+  <div class="pane build">
+    <p class="head ok">build · ticket 367</p>
+    {build.map((l) => (
+      <p class:list={["line", l.tone]} style={`--at: ${l.at}s`}>
+        {l.text}
+      </p>
+    ))}
+    <p class="line ask last" style="--at: 3.8s">
+      ? ready for review<span class="cursor" aria-hidden="true"></span>
+    </p>
+  </div>
+  <div class="pane grill">
+    <p class="head">grill · plan 368</p>
+    {grill.map((l) => (
+      <p class:list={["line", l.tone]} style={`--at: ${l.at}s`}>
+        {l.text}
+      </p>
+    ))}
+  </div>
+  <div class="pane review">
+    <p class="head">review · PR 412</p>
+    {review.map((l) => (
+      <p class:list={["line", l.tone]} style={`--at: ${l.at}s`}>
+        {l.text}
+      </p>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tmux {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .pane {
+    padding: 14px 16px;
+    border-top: 2px solid var(--term-line);
+  }
+
+  .build {
+    grid-row: span 2;
+    border-right: 1px solid var(--term-line);
+    border-top-color: var(--lime);
+    min-height: 280px;
+  }
+
+  .grill {
+    border-bottom: 1px solid var(--term-line);
+  }
+
+  .head {
+    margin-bottom: 8px;
+  }
+
+  .line {
+    animation: tmux-show 0.01s linear var(--at) both;
+  }
+
+  .muted {
+    color: var(--term-muted);
+  }
+
+  .ok {
+    color: var(--lime);
+  }
+
+  .ask {
+    color: var(--amber);
+  }
+
+  .last {
+    margin-top: 8px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    background: var(--amber);
+    vertical-align: -0.1em;
+    margin-left: 0.1em;
+    animation: tmux-blink 1s steps(1) infinite;
+  }
+
+  @keyframes tmux-show {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+
+  @keyframes tmux-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      display: none;
+    }
+  }
+  :global([data-motion="reduce"]) .cursor {
+    display: none;
+  }
+
+  @container site (width < 720px) {
+    .tmux {
+      display: block;
+    }
+    .build {
+      border-right: 0;
+      min-height: 0;
+    }
+    .grill,
+    .review {
+      display: none;
+    }
+  }
+</style>

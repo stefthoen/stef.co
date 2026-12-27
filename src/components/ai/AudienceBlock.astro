@@ -1,0 +1,204 @@
+---
+/**
+ * One reader of /ai. "main" is the big block for teams with its points on
+ * the right; "side" sits in a pair (founders, hiring me); "band" is the
+ * green strip for work beyond development.
+ */
+import type { Audience } from "../../data/ai"
+
+interface Props {
+  audience: Audience & { link?: string }
+  variant?: "main" | "side" | "band"
+  href?: string
+}
+
+const { audience: a, variant = "side", href = "#contact" } = Astro.props
+---
+
+{variant === "main" && (
+  <article class="main">
+    <div>
+      <p class="label">{a.label}</p>
+      <h2>{a.title}</h2>
+      <p class="text">{a.text}</p>
+      {a.note && <p class="note">{a.note}</p>}
+    </div>
+    <ul>
+      {a.points.map((p) => (
+        <li>
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+          <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  </article>
+)}
+{variant === "side" && (
+  <article class="side">
+    <p class="label">{a.label}</p>
+    <h3>{a.title}</h3>
+    <p class="text">{a.text}</p>
+    {a.note && <p class="note">{a.note}</p>}
+  </article>
+)}
+{variant === "band" && (
+  <div class="strip">
+    <div class="band-text">
+      <p class="band-label">{a.label}</p>
+      <h3>{a.title}</h3>
+      <p>{a.text}</p>
+    </div>
+    {a.link && (
+      <a href={href} class="draw-line">
+        {a.link}
+      </a>
+    )}
+  </div>
+)}
+
+<style>
+  .label {
+    margin-bottom: 10px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    font-size: 20px;
+  }
+
+  .text {
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .note {
+    margin-top: 14px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--green);
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px 56px;
+    padding: 28px 0 36px;
+  }
+
+  .main h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 60px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+  }
+
+  .main .text {
+    font-size: 18px;
+  }
+
+  .main .note {
+    margin-top: 18px;
+    font-size: 22px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: end;
+    border-bottom: 1px solid var(--line);
+  }
+
+  li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .arrow {
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .side {
+    padding: 28px 24px 32px 0;
+  }
+
+  .side h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 38px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+
+  .strip {
+    padding: 32px;
+    background: var(--green);
+    color: var(--bg);
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .band-text {
+    flex: 1 1 420px;
+  }
+
+  .band-label {
+    margin-bottom: 6px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  .strip h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 36px;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .strip p:last-child {
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  .strip a {
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  @container site (width < 720px) {
+    .main {
+      grid-template-columns: 1fr;
+    }
+    .main h2 {
+      font-size: 36px;
+    }
+    .side {
+      padding-right: 0;
+    }
+    .side h3 {
+      font-size: 30px;
+    }
+    .strip {
+      padding: 24px;
+    }
+    .strip h3 {
+      font-size: 28px;
+    }
+  }
+</style>

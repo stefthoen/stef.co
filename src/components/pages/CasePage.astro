@@ -1,0 +1,28 @@
+---
+/** A case page. */
+import type { ThemeMode } from "../site/theme-toggle"
+import type { CaseKey } from "../../data/work"
+import type { Lang } from "../../i18n/ui"
+import { inAllLangs } from "../../lib/routes"
+import CaseArticle from "../case/CaseArticle.astro"
+import PageShell from "./PageShell.astro"
+
+interface Props {
+  current: CaseKey
+  lang?: Lang
+  date?: Date
+  themeMode?: ThemeMode
+}
+
+const { current, lang = "en", date, themeMode } = Astro.props
+---
+
+<PageShell
+  lang={lang}
+  alternates={inAllLangs(`work/${current}/`)}
+  active="work"
+  date={date}
+  themeMode={themeMode}
+>
+  <CaseArticle current={current} lang={lang} />
+</PageShell>

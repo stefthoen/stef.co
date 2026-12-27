@@ -1,0 +1,141 @@
+---
+/**
+ * Language menu: "EN ▾" opens English, Nederlands and Français. A small
+ * web component in the light DOM (lang-menu.ts); without JavaScript the
+ * three links are simply there. The list unfolds like paper.
+ */
+import { LANGS, UI, type Lang } from "../../i18n/ui"
+import { HOME_PATH } from "../../lib/routes"
+
+interface Props {
+  lang?: Lang
+  /** Where each language goes; defaults to its homepage. */
+  hrefs?: Partial<Record<Lang, string>>
+  /** Show the list open (for Storybook). */
+  open?: boolean
+}
+
+const { lang = "en", hrefs = {}, open = false } = Astro.props
+const t = UI[lang]
+---
+
+<lang-menu data-open={open ? "" : undefined}>
+  <button
+    type="button"
+    hidden
+    aria-haspopup="true"
+    aria-expanded={open ? "true" : "false"}
+    aria-label={`${t.language}: ${t.langName}`}
+  >
+    {lang.toUpperCase()}
+    <span aria-hidden="true" class="caret">
+      ▾
+    </span>
+  </button>
+  <ul>
+    {LANGS.map((code) => (
+      <li>
+        <a
+          href={hrefs[code] ?? HOME_PATH[code]}
+          hreflang={code}
+          lang={code}
+          aria-current={code === lang ? "page" : undefined}
+        >
+          <span class="name">{UI[code].langName}</span>
+          <span class="code" aria-hidden="true">
+            {code.toUpperCase()}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</lang-menu>
+
+<script>
+  import "./lang-menu"
+</script>
+
+<style>
+  lang-menu {
+    position: relative;
+    display: inline-block;
+  }
+
+  button {
+    font: inherit;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px;
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .caret {
+    font-size: 11px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    width: 210px;
+    box-sizing: border-box;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    box-shadow: 5px 5px 0 var(--rule);
+    border-radius: 8px;
+  }
+
+  /* A popup only once the component took over and showed the button. */
+  button:not([hidden]) + ul {
+    position: absolute;
+    right: 0;
+    top: 52px;
+    z-index: 5;
+    transform-origin: top;
+    animation: lang-unfold 0.25s var(--ease-out) both;
+  }
+
+  @keyframes lang-unfold {
+    from {
+      transform: scaleY(0.6);
+      opacity: 0;
+    }
+  }
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    padding: 10px 14px;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 6px;
+  }
+
+  a:hover,
+  a[aria-current="page"] {
+    background: var(--sunk);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 19px;
+  }
+
+  [aria-current="page"] .name {
+    font-style: italic;
+  }
+
+  .code {
+    font-size: 12px;
+    color: var(--faint);
+  }
+</style>

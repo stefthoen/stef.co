@@ -1,0 +1,56 @@
+---
+/**
+ * A terminal window: dark in day and night alike, in JetBrains Mono, with
+ * an amber tmux status bar. Holds How I work, the panes on /ai and the
+ * tools.
+ */
+interface Props {
+  /** Window title in the status bar, such as "~/how-i-work". */
+  title: string
+  /** Show the amber status bar. */
+  status?: boolean
+  /** Time on the right of the status bar; hidden on a phone. */
+  stamp?: string
+}
+
+const { title, status = true, stamp } = Astro.props
+---
+
+<div class="terminal">
+  <slot />
+  {status && (
+    <div class="status" aria-hidden="true">
+      <span>[stef] {title}</span>
+      {stamp && <span class="stamp">{stamp}</span>}
+    </div>
+  )}
+</div>
+
+<style>
+  .terminal {
+    font-family: var(--font-mono);
+    background: var(--term-bg);
+    color: var(--term-ink);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--term-line);
+    box-shadow: var(--shadow-term);
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 12px;
+    background: var(--amber);
+    color: var(--status-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @container site (width < 720px) {
+    .stamp {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+/**
+ * The strip of contour lines under the hero, from real elevation data of
+ * the Morvan. A wide crop on desktop with the highest point labelled, a
+ * narrower one on a phone.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import ContourMap from "../site/ContourMap.astro"
+
+interface Props {
+  lang?: Lang
+}
+
+const { lang = "en" } = Astro.props
+const t = HOME[lang].contours
+---
+
+<figure class="contour-band wrap">
+  <div class="frame">
+    <ContourMap name="band" label={t.alt} peak={t.peak} class="wide" />
+    <ContourMap name="band-mobile" label={t.alt} class="narrow" />
+  </div>
+  <figcaption>
+    <span class="caption">{t.caption}</span>
+    <span class="range">{t.range}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .contour-band {
+    padding-top: 40px;
+  }
+
+  .frame {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  figcaption {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .caption {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  .frame :global(.narrow) {
+    display: none;
+  }
+
+  @container site (width < 720px) {
+    .contour-band {
+      padding-top: 20px;
+    }
+    .frame :global(.wide),
+    .range {
+      display: none;
+    }
+    .frame :global(.narrow) {
+      display: block;
+    }
+  }
+</style>

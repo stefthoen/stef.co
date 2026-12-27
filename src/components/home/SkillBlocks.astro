@@ -1,0 +1,72 @@
+---
+/**
+ * "What do I do?": Build, Ship and Lead, the three blocks Stef keeps as
+ * they are. Right under the hero, on a tinted band. Calm: one short line
+ * per block instead of the lists of tools.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import SectionHead from "../site/SectionHead.astro"
+
+interface Props {
+  lang?: Lang
+  /** The quieter variant of the homepage. */
+  calm?: boolean
+}
+
+const { lang = "en", calm = false } = Astro.props
+const t = HOME[lang].skills
+const short = HOME[lang].calm.skills
+---
+
+<section class="skills wrap band" aria-labelledby="skills-title">
+  <SectionHead title={t.title} id="skills-title" />
+  <div class="blocks">
+    {t.blocks.map(({ name, text }, i) => (
+      <div>
+        <h3>{name}.</h3>
+        <p>{calm ? short[i] : text}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .skills {
+    padding-top: var(--section-gap);
+  }
+
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 40px;
+    margin-top: 28px;
+  }
+
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 36px;
+    margin-bottom: 10px;
+    color: var(--green);
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  @container site (width < 720px) {
+    .skills {
+      padding-top: var(--section-gap-sm);
+    }
+    .blocks {
+      grid-template-columns: 1fr;
+    }
+    h3 {
+      font-size: 30px;
+    }
+  }
+</style>

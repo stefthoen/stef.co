@@ -1,0 +1,125 @@
+---
+/**
+ * Theme switch: System → Day → Night. A small web component in the light
+ * DOM (theme-toggle.ts). The sun turns slowly, the moon carries a star.
+ * Hidden until the script runs, because without it the button does nothing.
+ */
+import { UI, type Lang } from "../../i18n/ui"
+import type { ThemeMode } from "./theme-toggle"
+
+interface Props {
+  lang?: Lang
+  /** Fixed mode for Storybook; on the site the saved choice is shown. */
+  mode?: ThemeMode
+}
+
+const { lang = "en", mode } = Astro.props
+const t = UI[lang]
+const shown = mode ?? "system"
+---
+
+<theme-toggle
+  data-mode={shown}
+  data-title={t.theme}
+  data-fixed={mode ? "" : undefined}
+>
+  <button type="button" aria-label={`${t.theme}: ${t.modes[shown]}`}>
+    <svg class="icon system" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path d="M12 4a8 8 0 0 1 0 16z" class="filled"></path>
+    </svg>
+    <svg class="icon light" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.2"></circle>
+      <g class="rays">
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+      </g>
+    </svg>
+    <svg class="icon dark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+      <path
+        d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"
+        class="star"
+      ></path>
+    </svg>
+    {(["system", "light", "dark"] as const).map((m) => (
+      <span class="label" data-label={m}>
+        {t.modes[m]}
+      </span>
+    ))}
+  </button>
+</theme-toggle>
+
+<script>
+  import "./theme-toggle"
+</script>
+
+<style>
+  theme-toggle {
+    display: inline-block;
+  }
+
+  theme-toggle:not(:defined) {
+    visibility: hidden;
+  }
+
+  button {
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .icon {
+    display: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s;
+  }
+
+  .filled,
+  .star {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  button:hover .icon {
+    transform: rotate(-20deg);
+  }
+
+  .rays {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: theme-spin 6s linear infinite;
+  }
+
+  @keyframes theme-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .label {
+    display: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+  }
+
+  theme-toggle[data-mode="system"] :is(.system, [data-label="system"]),
+  theme-toggle[data-mode="light"] :is(.light, [data-label="light"]),
+  theme-toggle[data-mode="dark"] :is(.dark, [data-label="dark"]) {
+    display: block;
+  }
+</style>

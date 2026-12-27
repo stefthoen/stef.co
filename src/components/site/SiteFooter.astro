@@ -1,0 +1,307 @@
+---
+/**
+ * Bottom of every page: "About me", the links and the languages next to
+ * the valley below the house, with the farmhouse from above as a tilted
+ * print on top (it straightens on hover). On a phone the photos come
+ * first. On the homepage the contour map of the Morvan sits on top, so it
+ * belongs to the part about where Stef lives.
+ */
+import { Image } from "astro:assets"
+import { HOME } from "../../i18n/home"
+import { LANGS, UI, type Lang } from "../../i18n/ui"
+import { CONTACT_EMAIL, HOME_PATH, LINKS } from "../../lib/routes"
+import ContourBand from "../home/ContourBand.astro"
+import ThemeToggle from "./ThemeToggle.astro"
+import type { ThemeMode } from "./theme-toggle"
+
+interface Props {
+  lang?: Lang
+  /** Paths of this page in the other languages. */
+  alternates?: Partial<Record<Lang, string>>
+  /** Year in the copyright line; the build year on the site. */
+  year?: number
+  /** Show the contour map of the Morvan above "About me". */
+  map?: boolean
+  /** Show the theme switch in the bottom line (calm homepage). */
+  themeToggle?: boolean
+  /** Storybook: fixed theme in the switch. */
+  themeMode?: ThemeMode
+}
+
+const {
+  lang = "en",
+  alternates = {},
+  year = new Date().getFullYear(),
+  map = false,
+  themeToggle = false,
+  themeMode,
+} = Astro.props
+const t = HOME[lang].footer
+// Two photos that stay out of git until their use is cleared. Without the
+// files "About me" stands on its own.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/photos/private/*.jpg",
+  { eager: true }
+)
+const photo = (name: string) =>
+  photos[`../../assets/photos/private/${name}.jpg`]?.default
+const house = photo("house-aerial-wide")
+const valley = photo("valley-fields")
+const links = [
+  [CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`],
+  ["LinkedIn", LINKS.linkedin],
+  ["GitHub", LINKS.github],
+  ["Blog", "/blog/"],
+  [t.source, LINKS.source],
+]
+---
+
+<footer class="site-footer">
+  {map && (
+    <div class="map">
+      <ContourBand lang={lang} />
+    </div>
+  )}
+  <div class="wrap">
+    <div class:list={["grid", { "with-photos": house && valley }]}>
+      <div class="about">
+        <p class="kicker">{t.about}</p>
+        <p class="text">{t.text}</p>
+        <ul class="links">
+          {links.map(([label, href]) => (
+            <li>
+              <a href={href} class="draw-line">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="langs">
+          {LANGS.map((code, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <a
+                href={alternates[code] ?? HOME_PATH[code]}
+                hreflang={code}
+                lang={code}
+                aria-current={code === lang ? "page" : undefined}
+              >
+                {UI[code].langName}
+              </a>
+            </>
+          ))}
+        </p>
+      </div>
+      {house && valley && (
+        <figure class="photos">
+          <Image
+            src={valley}
+            alt={t.valleyAlt}
+            widths={[640, 960, 1400]}
+            sizes="(max-width: 720px) 100vw, 640px"
+            class="valley"
+          />
+          <Image
+            src={house}
+            alt={t.houseAlt}
+            widths={[320, 640]}
+            sizes="(max-width: 720px) 48vw, 260px"
+            class="house"
+          />
+          <figcaption>
+            {t.valleyCaption}
+            <span aria-hidden="true"> · </span>
+            {t.houseCaption}
+          </figcaption>
+        </figure>
+      )}
+    </div>
+    <p class="colophon">
+      <span>
+        © {year} Stef Thoen · {t.place}
+      </span>
+      <span class="set">{HOME[lang].footer.colophon}</span>
+      {themeToggle && <ThemeToggle lang={lang} mode={themeMode} />}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 120px;
+    border-top: 3px solid var(--rule);
+    background: var(--sunk);
+    padding: 56px 0 32px;
+  }
+
+  .map {
+    margin-bottom: 56px;
+  }
+
+  .map :global(.contour-band) {
+    padding-top: 0;
+  }
+
+  .grid.with-photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 40px 72px;
+    align-items: center;
+  }
+
+  .kicker {
+    margin-bottom: 12px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    font-size: 22px;
+  }
+
+  .text {
+    margin-bottom: 28px;
+    font-family: var(--font-serif);
+    font-size: 26px;
+    line-height: 1.4;
+    font-weight: 350;
+    max-width: 520px;
+  }
+
+  .links {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+
+  .links a {
+    color: var(--ink);
+    display: inline-block;
+    padding: 6px 0;
+  }
+
+  .langs {
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  .langs a {
+    color: var(--faint);
+    text-decoration: none;
+    padding: 6px 0;
+    display: inline-block;
+  }
+
+  .langs a[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .photos {
+    position: relative;
+    margin: 0;
+  }
+
+  .photos :global(.valley) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .photos :global(.house) {
+    position: absolute;
+    left: -36px;
+    bottom: -56px;
+    width: 40%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 7px solid var(--card);
+    border-radius: 3px;
+    box-shadow: 5px 5px 0 var(--rule);
+    transform: rotate(-2deg);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .photos :global(.house):hover {
+    transform: rotate(0deg) scale(1.03);
+  }
+
+  /* Reduced motion: the print stays tilted. */
+  @media (prefers-reduced-motion: reduce) {
+    .photos :global(.house):hover {
+      transform: rotate(-2deg);
+    }
+  }
+  :global([data-motion="reduce"]) .photos :global(.house):hover {
+    transform: rotate(-2deg);
+  }
+
+  figcaption {
+    position: absolute;
+    right: 0;
+    bottom: -30px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  .colophon {
+    margin-top: 104px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  .set {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  @container site (width < 720px) {
+    .site-footer {
+      margin-top: 80px;
+      padding-top: 40px;
+    }
+    .grid.with-photos {
+      grid-template-columns: 1fr;
+    }
+    .photos {
+      order: -1;
+    }
+    .photos :global(.valley) {
+      aspect-ratio: 4 / 3;
+    }
+    .photos :global(.house) {
+      left: auto;
+      right: -6px;
+      bottom: -40px;
+      width: 48%;
+      border-width: 5px;
+      transform: rotate(2deg);
+    }
+    figcaption {
+      position: static;
+      margin-top: 14px;
+      max-width: 44%;
+      min-height: 64px;
+      font-size: 13px;
+    }
+    .text {
+      font-size: 22px;
+    }
+    .colophon {
+      margin-top: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,255 @@
+---
+/**
+ * Top of the homepage: Stef's round portrait next to "20+" in terracotta,
+ * the headline with its green italic half, the intro and the call button
+ * in terracotta. Each part rises in after the other. On a phone the 20+ sits on one line
+ * with its note.
+ *
+ * Calm: no 20+ column; the portrait sits above a smaller headline and the
+ * years move into the one sentence below it.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import { Image } from "astro:assets"
+import portrait from "../../assets/photos/stef.jpg"
+import Button from "../site/Button.astro"
+
+interface Props {
+  lang?: Lang
+  ctaHref?: string
+  /** The quieter variant of the homepage. */
+  calm?: boolean
+}
+
+const { lang = "en", ctaHref = "#contact", calm = false } = Astro.props
+const t = HOME[lang].hero
+const c = HOME[lang].calm
+---
+
+{calm ? (
+  <section class="hero calm wrap">
+    <div class="calm-main">
+      <Image
+        src={portrait}
+        alt={t.portrait}
+        widths={[96, 192]}
+        sizes="96px"
+        class="portrait calm-portrait rise"
+      />
+      <h1 class="rise" style="--delay: 0.15s">
+        {t.titleLead}
+        <em>{t.titleEm}</em>
+      </h1>
+      <p class="calm-text rise" style="--delay: 0.3s">
+        {c.text}
+      </p>
+      <div class="rise" style="--delay: 0.4s">
+        <Button href={ctaHref} tone="accent">
+          {t.cta}
+        </Button>
+      </div>
+    </div>
+  </section>
+) : (
+  <section class="hero wrap">
+    <aside class="years rise">
+      <div class="top">
+        <Image
+          src={portrait}
+          alt={t.portrait}
+          widths={[84, 168]}
+          sizes="84px"
+          class="portrait"
+        />
+        <p class="number">
+          20<span class="plus">+</span>
+        </p>
+      </div>
+      <p class="note">{t.years}</p>
+    </aside>
+    <div class="main">
+      <h1 class="rise" style="--delay: 0.15s">
+        {t.titleLead}
+        <em>{t.titleEm}</em>
+      </h1>
+      <div class="intro rise" style="--delay: 0.3s">
+        <p>{t.text}</p>
+        <Button href={ctaHref} tone="accent">
+          {t.cta}
+        </Button>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 40px;
+  }
+
+  .years {
+    grid-column: span 3;
+    padding-top: 18px;
+    border-top: 3px solid var(--accent);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .portrait {
+    flex: none;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .number {
+    font-family: var(--font-serif);
+    font-size: 112px;
+    line-height: 0.9;
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .plus {
+    font-size: 60px;
+  }
+
+  .note {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--faint);
+  }
+
+  .main {
+    grid-column: span 9;
+    min-width: 0;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(52px, 8vw, 116px);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  h1 em {
+    color: var(--green);
+    font-weight: 300;
+  }
+
+  .intro {
+    display: flex;
+    gap: 32px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .intro p {
+    font-size: 19px;
+    line-height: 1.6;
+    max-width: 560px;
+    color: var(--muted);
+  }
+
+  .calm {
+    display: block;
+    padding-top: 96px;
+  }
+
+  .calm-main {
+    max-width: 860px;
+  }
+
+  .calm-portrait {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 40px;
+  }
+
+  .calm h1 {
+    font-size: clamp(44px, 6vw, 80px);
+    line-height: 1;
+  }
+
+  .calm-text {
+    margin: 40px 0 44px;
+    font-size: 20px;
+    line-height: 1.6;
+    max-width: 560px;
+    color: var(--muted);
+  }
+
+  @container site (width < 720px) {
+    .hero {
+      display: block;
+      padding-top: 28px;
+      padding-bottom: 8px;
+    }
+    .years {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-top: 12px;
+      margin-bottom: 18px;
+    }
+    .top {
+      gap: 12px;
+    }
+    .portrait {
+      width: 64px;
+      height: 64px;
+    }
+    .missing {
+      padding: 6px;
+      font-size: 10px;
+    }
+    .number {
+      font-size: 64px;
+    }
+    .plus {
+      font-size: inherit;
+    }
+    .note {
+      margin: 0;
+      line-height: 1.45;
+    }
+    h1 {
+      font-size: 46px;
+      line-height: 0.95;
+    }
+    .intro {
+      display: block;
+      margin-top: 22px;
+    }
+    .intro p {
+      font-size: 18px;
+      margin-bottom: 24px;
+    }
+    .calm {
+      padding-top: 48px;
+    }
+    .calm-portrait {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 28px;
+    }
+    .calm h1 {
+      font-size: 42px;
+    }
+    .calm-text {
+      margin: 28px 0 32px;
+      font-size: 18px;
+    }
+  }
+</style>

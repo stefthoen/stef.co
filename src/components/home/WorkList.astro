@@ -1,0 +1,55 @@
+---
+/**
+ * "Work": the cases, newest first.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import { workRows, type CaseKey } from "../../data/work"
+import SectionHead from "../site/SectionHead.astro"
+import WorkRow from "./WorkRow.astro"
+
+interface Props {
+  lang?: Lang
+  /** Rows shown open. */
+  open?: CaseKey[]
+  /** Storybook: a row in its hover state. */
+  hover?: CaseKey
+}
+
+const { lang = "en", open = [], hover } = Astro.props
+const t = HOME[lang].work
+const rows = workRows(lang)
+---
+
+<section class="work wrap band" id="work" aria-labelledby="work-title">
+  <SectionHead title={t.title} id="work-title" />
+  <ol>
+    {rows.map((item, i) => (
+      <WorkRow
+        lang={lang}
+        item={item}
+        index={i}
+        open={open.includes(item.key)}
+        hover={hover === item.key}
+      />
+    ))}
+  </ol>
+</section>
+
+<style>
+  .work {
+    padding-top: var(--section-gap);
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @container site (width < 720px) {
+    .work {
+      padding-top: var(--section-gap-sm);
+    }
+  }
+</style>

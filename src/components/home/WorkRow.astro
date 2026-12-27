@@ -1,0 +1,222 @@
+---
+/**
+ * One case in "Work": number, logo, client, summary and years.
+ * It opens (a <details>, no JavaScript) to how it was, what I did and what
+ * it delivered, with a link to the case page. On hover the row shifts
+ * right and the name turns italic in terracotta.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import { caseHref } from "../../lib/routes"
+import type { WorkItem } from "../../data/work"
+import ClientLogo from "../site/ClientLogo.astro"
+
+interface Props {
+  lang?: Lang
+  item: WorkItem
+  /** Position in the list, from 0; shown as 01, 02… */
+  index: number
+  open?: boolean
+  /** Storybook: show the hover state. */
+  hover?: boolean
+}
+
+const { lang = "en", item, index, open = false, hover = false } = Astro.props
+const t = HOME[lang].work
+const number = String(index + 1).padStart(2, "0")
+const columns = [
+  [t.before, item.before],
+  [t.did, item.did],
+  [t.result, item.result],
+]
+---
+
+<li class="work-row">
+  <details open={open}>
+    <summary class:list={["row", { "is-hover": hover }]}>
+      <span class="number">{number}</span>
+      <span class="logo">
+        <ClientLogo src={item.logo} />
+      </span>
+      <span class="client">{item.client}</span>
+      <span class="summary">{item.summary}</span>
+      <span class="year">
+        {item.year} <span class="arrow" aria-hidden="true"></span>
+      </span>
+    </summary>
+    <div class="body rise">
+      {columns.map(([label, text], i) => (
+        <div>
+          <p class="label">{label}</p>
+          <p class="text">{text}</p>
+          {i === 2 && (
+            <a href={caseHref(item.key, lang)} class="story draw-line">
+              {t.story}
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  </details>
+</li>
+
+<style>
+  .work-row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 64px 96px minmax(0, 1.1fr) minmax(0, 1.6fr) 130px;
+    gap: 20px;
+    align-items: baseline;
+    padding: 20px 0;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+    transition: padding-left 0.25s ease;
+  }
+
+  .row::-webkit-details-marker {
+    display: none;
+  }
+
+  .number {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    color: var(--accent);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .logo {
+    align-self: center;
+  }
+
+  .client {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    line-height: 1.1;
+    transition: color 0.25s;
+  }
+
+  .summary {
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .year {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--faint);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: inline-block;
+    color: var(--accent);
+    transition: transform 0.25s;
+  }
+
+  .arrow::before {
+    content: "↓";
+  }
+
+  details[open] .arrow::before {
+    content: "↑";
+  }
+
+  .row:is(:hover, :focus-visible, .is-hover) {
+    padding-left: 16px;
+  }
+
+  .row:is(:hover, :focus-visible, .is-hover) .client {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .row:is(:hover, :focus-visible, .is-hover) .arrow {
+    transform: translateX(6px);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 32px;
+    margin: 0 0 28px 84px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .label {
+    margin-bottom: 8px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  .text {
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .story {
+    display: inline-block;
+    margin-top: 16px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Reduced motion: on hover only the colour changes. */
+  @media (prefers-reduced-motion: reduce) {
+    .row:is(:hover, :focus-visible, .is-hover) {
+      padding-left: 0;
+    }
+    .row:is(:hover, :focus-visible, .is-hover) .client {
+      font-style: normal;
+    }
+    .row:is(:hover, :focus-visible, .is-hover) .arrow {
+      transform: none;
+    }
+  }
+  :global([data-motion="reduce"]) .row:is(:hover, :focus-visible, .is-hover) {
+    padding-left: 0;
+  }
+  :global([data-motion="reduce"])
+    .row:is(:hover, :focus-visible, .is-hover)
+    .client {
+    font-style: normal;
+  }
+  :global([data-motion="reduce"])
+    .row:is(:hover, :focus-visible, .is-hover)
+    .arrow {
+    transform: none;
+  }
+
+  @container site (width < 720px) {
+    .row {
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 6px 14px;
+    }
+    .number {
+      font-size: 28px;
+    }
+    .logo {
+      display: none;
+    }
+    .client {
+      font-size: 26px;
+    }
+    .summary,
+    .year {
+      grid-column: 2;
+      text-align: left;
+    }
+    .body {
+      grid-template-columns: 1fr;
+      margin-left: 0;
+    }
+  }
+</style>

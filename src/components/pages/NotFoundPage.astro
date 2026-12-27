@@ -1,0 +1,17 @@
+---
+/** The 404 page. */
+import type { ThemeMode } from "../site/theme-toggle"
+import NotFound from "./NotFound.astro"
+import PageShell from "./PageShell.astro"
+
+interface Props {
+  date?: Date
+  themeMode?: ThemeMode
+}
+
+const { date, themeMode } = Astro.props
+---
+
+<PageShell date={date} themeMode={themeMode}>
+  <NotFound />
+</PageShell>

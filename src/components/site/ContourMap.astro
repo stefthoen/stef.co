@@ -1,0 +1,136 @@
+---
+/**
+ * Contour lines of the Morvan as inline SVG, from real elevation data. The
+ * lines every 100 m draw themselves, the others fade in, and a pin pulses
+ * on the highest point. With reduced motion everything is there at once
+ * and the pin does not pulse.
+ */
+import { contourMap, type ContourName } from "../../lib/contours"
+
+interface Props {
+  name: ContourName
+  /** Accessible description; leave empty when the map is decoration. */
+  label?: string
+  /** Mark the highest point in view. */
+  pin?: boolean
+  /** Text next to the pin, such as "highest point in view, about 850 m". */
+  peak?: string
+  class?: string
+}
+
+const { name, label, pin = true, peak, class: className } = Astro.props
+const map = contourMap(name)
+---
+
+<svg
+  class:list={["contour-map", className]}
+  viewBox={`0 0 ${map.width} ${map.height}`}
+  preserveAspectRatio="xMidYMid slice"
+  role={label ? "img" : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : "true"}
+>
+  <path class="minor" d={map.minor}></path>
+  <g class="major">
+    {map.major.map((d) => (
+      <path d={d} pathLength="1" />
+    ))}
+  </g>
+  {pin && (
+    <g class="pin">
+      <circle cx={map.top.x} cy={map.top.y} r="5" class="dot" />
+      <circle cx={map.top.x} cy={map.top.y} r="11" class="ring" />
+      {peak && (
+        <text x={map.top.x + 20} y={map.top.y + 5} class="peak">
+          {peak}
+        </text>
+      )}
+    </g>
+  )}
+</svg>
+
+<style>
+  .contour-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+  }
+
+  .minor {
+    stroke: var(--hill);
+    stroke-width: 0.8;
+    opacity: 0.75;
+    animation: contour-fade 2s ease-out 0.3s both;
+  }
+
+  .major path {
+    stroke: var(--green);
+    stroke-width: 1.6;
+    stroke-dasharray: 1;
+    animation: contour-draw 3.2s ease-out both;
+  }
+
+  .pin {
+    animation: contour-fade 0.6s ease-out 2.2s both;
+  }
+
+  .dot {
+    fill: var(--accent);
+  }
+
+  .ring {
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: contour-ring 2.4s ease-out 2.4s infinite;
+  }
+
+  .peak {
+    fill: var(--ink);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+
+  @keyframes contour-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes contour-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes contour-ring {
+    0% {
+      transform: scale(0.4);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  /* Still: no pulse, so no ring. */
+  @media (prefers-reduced-motion: reduce) {
+    .ring {
+      display: none;
+    }
+  }
+  :global([data-motion="reduce"]) .ring {
+    display: none;
+  }
+</style>

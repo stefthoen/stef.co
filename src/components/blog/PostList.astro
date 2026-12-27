@@ -1,0 +1,62 @@
+---
+/** The blog: its title, one line on what it is, and the posts. */
+import type { PostSummary } from "../../data/posts"
+import PostCard from "./PostCard.astro"
+
+interface Props {
+  posts: PostSummary[]
+}
+
+const { posts } = Astro.props
+---
+
+<section class="post-list wrap">
+  <h1 class="rise">Blog</h1>
+  <p class="intro rise" style="--delay: 0.15s">
+    Notes from the farmhouse on building with agents: what works, what broke,
+    and the tools I made along the way.
+  </p>
+  <ol>
+    {posts.map((post, i) => (
+      <PostCard post={post} lead={i === 0} />
+    ))}
+  </ol>
+</section>
+
+<style>
+  .post-list {
+    padding-top: 48px;
+  }
+
+  h1 {
+    margin-bottom: 12px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 120px;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  .intro {
+    margin-bottom: 40px;
+    max-width: 620px;
+    font-size: 19px;
+    color: var(--muted);
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @container site (width < 720px) {
+    .post-list {
+      padding-top: 28px;
+    }
+    h1 {
+      font-size: 60px;
+    }
+  }
+</style>

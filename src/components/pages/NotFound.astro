@@ -1,0 +1,144 @@
+---
+/**
+ * The 404: a large "404", "Off the map", four places to start, and the
+ * contour map with "✕ you are here" on a spot that is not on it.
+ */
+import { HOME_PATH } from "../../lib/routes"
+import ContourMap from "../site/ContourMap.astro"
+
+const links = [
+  ["Home", HOME_PATH.en],
+  ["How I work", `${HOME_PATH.en}ai/`],
+  ["Work", `${HOME_PATH.en}#work`],
+  ["Blog", "/blog/"],
+]
+---
+
+<section class="not-found wrap">
+  <div>
+    <p class="code" aria-hidden="true">
+      404
+    </p>
+    <h1>Off the map.</h1>
+    <p class="text">
+      Maybe it moved when the site got its new shape. These are the places to
+      start.
+    </p>
+    <ul>
+      {links.map(([label, href]) => (
+        <li>
+          <a href={href} class="draw-line">
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="map">
+    <ContourMap
+      name="square"
+      pin={false}
+      label="Contour lines of the Morvan with a marker for a place that is not on the map"
+    />
+    <p class="here">
+      <span aria-hidden="true">✕</span> you are here
+    </p>
+  </div>
+</section>
+
+<style>
+  .not-found {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 56px;
+    align-items: center;
+    min-height: 520px;
+    padding-top: 32px;
+  }
+
+  .code {
+    font-family: var(--font-serif);
+    font-size: 220px;
+    line-height: 0.8;
+    color: var(--accent);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+  }
+
+  h1 {
+    margin: 24px 0 14px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 52px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .text {
+    margin-bottom: 24px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  ul a {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-style: italic;
+  }
+
+  .map {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .map :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .here {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 22px;
+    background: var(--bg);
+    padding: 6px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .here span {
+    color: var(--accent);
+  }
+
+  @container site (width < 720px) {
+    .not-found {
+      grid-template-columns: 1fr;
+      min-height: 420px;
+    }
+    .code {
+      font-size: 120px;
+    }
+    h1 {
+      font-size: 34px;
+    }
+  }
+</style>

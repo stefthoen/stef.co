@@ -1,0 +1,42 @@
+---
+/**
+ * The homepage, in one of the three languages. Calm is the quieter
+ * variant: fewer elements, shorter text, more room.
+ */
+import type { ThemeMode } from "../site/theme-toggle"
+import type { Lang } from "../../i18n/ui"
+import { CALM } from "../../data/site"
+import { HOME_PATH } from "../../lib/routes"
+import ContactBlock from "../home/ContactBlock.astro"
+import Hero from "../home/Hero.astro"
+import ServiceList from "../home/ServiceList.astro"
+import SkillBlocks from "../home/SkillBlocks.astro"
+import WorkList from "../home/WorkList.astro"
+import WorkflowSteps from "../home/WorkflowSteps.astro"
+import PageShell from "./PageShell.astro"
+
+interface Props {
+  lang?: Lang
+  date?: Date
+  themeMode?: ThemeMode
+  calm?: boolean
+}
+
+const { lang = "en", date, themeMode, calm = CALM } = Astro.props
+---
+
+<PageShell
+  lang={lang}
+  alternates={HOME_PATH}
+  date={date}
+  themeMode={themeMode}
+  footerMap
+  calm={calm}
+>
+  <Hero lang={lang} calm={calm} />
+  <SkillBlocks lang={lang} calm={calm} />
+  <ServiceList lang={lang} calm={calm} />
+  <WorkflowSteps lang={lang} />
+  <WorkList lang={lang} open={calm ? [] : ["voys"]} />
+  <ContactBlock lang={lang} />
+</PageShell>

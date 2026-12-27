@@ -1,0 +1,115 @@
+---
+/**
+ * "What I offer": the featured service in a wide column on the left, the
+ * audit and the setup next to it, code review for founders below them.
+ * One column on a phone. Calm: the introductory price is said once,
+ * under the title, instead of a stamp on each service.
+ */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import { HOME_PATH } from "../../lib/routes"
+import SectionHead from "../site/SectionHead.astro"
+import ServiceItem from "./ServiceItem.astro"
+
+interface Props {
+  lang?: Lang
+  /** On /ai itself every service leads to the contact block. */
+  onAiPage?: boolean
+  /** The quieter variant of the homepage. */
+  calm?: boolean
+}
+
+const { lang = "en", calm = false, onAiPage = false } = Astro.props
+const t = HOME[lang].services
+const ai = `${HOME_PATH[lang]}ai/`
+const link = (hash?: string) =>
+  hash && !onAiPage
+    ? { href: `${ai}#${hash}` }
+    : { href: "#contact", linkText: t.ask }
+---
+
+<section class="services wrap" id="services" aria-labelledby="services-title">
+  <SectionHead title={t.title} id="services-title" />
+  {calm && <p class="intro-note">{HOME[lang].calm.introNote}</p>}
+  <div class:list={["grid", { calm }]}>
+    <div class="first">
+      <ServiceItem lang={lang} index={0} {...link()} featured calm={calm} />
+    </div>
+    <div class="pair">
+      <ServiceItem lang={lang} index={1} {...link("teams")} calm={calm} />
+      <ServiceItem lang={lang} index={2} {...link("teams")} calm={calm} />
+    </div>
+    <div class="last">
+      <ServiceItem lang={lang} index={3} {...link("founders")} calm={calm} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    padding-top: var(--section-gap);
+  }
+
+  .intro-note {
+    margin: 20px 0 8px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 5fr 3.5fr 3.5fr;
+    grid-template-rows: auto auto;
+    column-gap: 40px;
+  }
+
+  .first {
+    grid-row: span 2;
+    display: flex;
+  }
+
+  .first > :global(*) {
+    flex: 1;
+  }
+
+  .pair,
+  .last {
+    grid-column: span 2;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+
+  .pair > :global(*),
+  .last > :global(*) {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Calm: four equal services in two columns. */
+  .grid.calm {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 56px;
+  }
+
+  .calm .first,
+  .calm .pair,
+  .calm .last {
+    display: contents;
+  }
+
+  @container site (width < 720px) {
+    .services {
+      padding-top: var(--section-gap-sm);
+    }
+    .grid,
+    .grid.calm,
+    .pair {
+      display: block;
+    }
+  }
+</style>

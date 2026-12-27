@@ -1,0 +1,346 @@
+---
+/**
+ * "How I work" on the homepage, as a terminal: the five steps of one
+ * ticket as tabs. Click a step, or use the arrow keys, Home and End, and
+ * its panel opens: the steps before it are done, it is busy (its progress
+ * bar fills), the ones after it are open. Nothing moves on its own.
+ * Steps where I decide carry an amber mark. The commands stay English in
+ * every language; the explanation under each is translated. Without
+ * JavaScript all panels show as a list.
+ */
+import { HOME, STEP_COMMANDS } from "../../i18n/home"
+import { HOME_PATH } from "../../lib/routes"
+import type { Lang } from "../../i18n/ui"
+import TerminalBox from "../site/TerminalBox.astro"
+
+interface Props {
+  lang?: Lang
+  /** The open step (0-based); the design opens the fourth. */
+  active?: number
+  /** Steps where a human decides (0-based). */
+  decide?: number[]
+}
+
+const { lang = "en", active = 3, decide = [1, 4] } = Astro.props
+const t = HOME[lang].steps
+const href = `${HOME_PATH[lang]}ai/`
+const mark = { done: "[✓]", busy: "[●]", open: "[ ]" }
+const stateOf = (i: number) =>
+  i < active ? "done" : i === active ? "busy" : "open"
+// Unique per render: Storybook docs show several on one page.
+const uid = `step-${Math.random().toString(36).slice(2, 8)}`
+---
+
+<section class="steps wrap" id="how-i-work" aria-labelledby="how-i-work-title">
+  <TerminalBox title="~/how-i-work" stamp="17:12 14-Dec">
+    <div class="inner">
+      <p class="prompt">$ cat ticket-367.log</p>
+      <h2 id="how-i-work-title">
+        how-i-work <span class="flag">--every-ticket</span>
+      </h2>
+      <p class="intro">{t.intro}</p>
+      <step-tabs class="board">
+        <div
+          class="tablist"
+          role="tablist"
+          aria-label={t.tabs}
+          aria-orientation="vertical"
+        >
+          {STEP_COMMANDS.map((cmd, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${uid}-tab-${i}`}
+              aria-controls={`${uid}-panel-${i}`}
+              aria-selected={i === active ? "true" : "false"}
+              tabindex={i === active ? 0 : -1}
+              data-state={stateOf(i)}
+            >
+              <span class="mark" aria-hidden="true">
+                {mark[stateOf(i)]}
+              </span>
+              <span class="cmd">{cmd}</span>
+              {decide.includes(i) && (
+                <span class="decide">
+                  <span aria-hidden="true">◆ </span>
+                  {t.decide}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        {t.steps.map((text, i) => (
+          <div
+            class="panel"
+            role="tabpanel"
+            id={`${uid}-panel-${i}`}
+            aria-labelledby={`${uid}-tab-${i}`}
+            tabindex="0"
+          >
+            <p class="run">
+              <span class="dollar" aria-hidden="true">
+                ${" "}
+              </span>
+              {STEP_COMMANDS[i]}
+            </p>
+            {decide.includes(i) && (
+              <p class="decide">
+                <span aria-hidden="true">◆ </span>
+                {t.decide}
+              </p>
+            )}
+            <p class="text">{text}</p>
+            <span class="track" aria-hidden="true">
+              <span class="bar" />
+            </span>
+            <p class="count" aria-hidden="true">
+              {i + 1}/{STEP_COMMANDS.length}
+            </p>
+          </div>
+        ))}
+      </step-tabs>
+      <a href={href} class="open-link">
+        $ open the-whole-workflow ↵
+      </a>
+    </div>
+  </TerminalBox>
+</section>
+
+<script>
+  import "./step-tabs"
+</script>
+
+<style>
+  .steps {
+    padding-top: var(--section-gap);
+  }
+
+  .inner {
+    padding: 32px 36px 16px;
+  }
+
+  .prompt {
+    margin-bottom: 6px;
+    color: var(--term-muted);
+    font-size: 14px;
+  }
+
+  h2 {
+    margin-bottom: 10px;
+    font-size: 44px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .flag {
+    color: var(--term-muted);
+    font-weight: 400;
+  }
+
+  .intro {
+    margin-bottom: 18px;
+    font-family: var(--font-sans);
+    opacity: 0.85;
+    font-size: 17px;
+    line-height: 1.6;
+    max-width: 640px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    border-top: 1px solid var(--term-line);
+    font-size: 15px;
+  }
+
+  [role="tab"] {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 2px 8px;
+    width: 100%;
+    padding: 14px 12px 14px 8px;
+    font: inherit;
+    text-align: left;
+    color: var(--term-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--term-line);
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+
+  [role="tab"]:hover {
+    background: var(--term-hover);
+    color: inherit;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    color: inherit;
+    background: var(--term-hover);
+    box-shadow: inset 3px 0 0 var(--amber);
+  }
+
+  [role="tab"]:focus-visible,
+  .panel:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: -2px;
+  }
+
+  .cmd {
+    font-weight: 700;
+  }
+
+  .decide {
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  [role="tab"] .decide {
+    grid-column: 2;
+    font-size: 13px;
+  }
+
+  [data-state="done"] .mark {
+    color: var(--lime);
+  }
+
+  [data-state="busy"] .mark {
+    color: var(--amber);
+    animation: steps-pulse 1.2s ease-in-out infinite;
+  }
+
+  [data-state="open"] .mark {
+    color: var(--term-off);
+  }
+
+  .panel {
+    padding: 22px 0 22px 32px;
+    border-left: 1px solid var(--term-line);
+  }
+
+  .run {
+    margin-bottom: 6px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .dollar {
+    color: var(--term-muted);
+    font-weight: 400;
+  }
+
+  .panel .decide {
+    margin-bottom: 6px;
+  }
+
+  .text {
+    margin-top: 10px;
+    max-width: 520px;
+    font-family: var(--font-sans);
+    color: var(--term-muted);
+    line-height: 1.55;
+    font-size: 18px;
+  }
+
+  .track {
+    display: block;
+    height: 4px;
+    max-width: 360px;
+    margin: 20px 0 8px;
+    background: var(--term-line);
+    border-radius: 2px;
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    width: 72%;
+    background: var(--amber);
+    border-radius: 2px;
+    animation: steps-fill 1.6s ease-out 0.2s both;
+  }
+
+  .count {
+    color: var(--term-off);
+    font-size: 13px;
+  }
+
+  /* Without JavaScript: no tabs, every step under the other. */
+  step-tabs:not(:defined) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  step-tabs:not(:defined) .tablist,
+  step-tabs:not(:defined) .track,
+  step-tabs:not(:defined) .count {
+    display: none;
+  }
+
+  step-tabs:not(:defined) .panel {
+    padding-left: 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--term-line);
+  }
+
+  .open-link {
+    display: inline-block;
+    margin: 14px 0 18px;
+    color: var(--amber);
+    text-decoration: none;
+    padding: 8px 0;
+    transition:
+      background 0.15s,
+      transform 0.15s;
+  }
+
+  .open-link:hover {
+    background: var(--term-hover);
+    transform: translateX(4px);
+  }
+
+  @keyframes steps-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes steps-fill {
+    from {
+      width: 0;
+    }
+  }
+
+  @container site (width < 720px) {
+    .steps {
+      padding-top: var(--section-gap-sm);
+    }
+    .inner {
+      padding: 20px 18px 8px;
+    }
+    h2 {
+      font-size: 28px;
+    }
+    .flag {
+      display: none;
+    }
+    .board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    [role="tab"] {
+      grid-template-columns: 30px minmax(0, 1fr);
+      padding: 12px 8px 12px 4px;
+    }
+    .panel {
+      padding: 18px 0 6px;
+      border-left: 0;
+    }
+    .run {
+      font-size: 20px;
+    }
+    .text {
+      font-size: 16px;
+    }
+  }
+</style>

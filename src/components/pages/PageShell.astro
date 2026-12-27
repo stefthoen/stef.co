@@ -1,0 +1,64 @@
+---
+/**
+ * Header, content and footer of every page. On the site it sits inside
+ * the document (src/layouts/Document.astro); Storybook shows it as it is.
+ */
+import type { ThemeMode } from "../site/theme-toggle"
+import type { Lang } from "../../i18n/ui"
+import { CALM } from "../../data/site"
+import { HOME_PATH, type NavItem } from "../../lib/routes"
+import SiteFooter from "../site/SiteFooter.astro"
+import SiteHeader from "../site/SiteHeader.astro"
+
+interface Props {
+  lang?: Lang
+  active?: NavItem
+  alternates?: Partial<Record<Lang, string>>
+  /** Build date: the copyright year. */
+  date?: Date
+  /** Storybook: the mode the theme switch shows. */
+  themeMode?: ThemeMode
+  /** The contour map of the Morvan above "About me" (the homepage). */
+  footerMap?: boolean
+  /** The quieter variant: more room, fewer things in the header. */
+  calm?: boolean
+}
+
+const {
+  lang = "en",
+  active,
+  alternates,
+  date = new Date(),
+  themeMode,
+  footerMap,
+  calm = CALM,
+} = Astro.props
+---
+
+<SiteHeader
+  lang={lang}
+  ctaHref={active === "how" ? "#contact" : `${HOME_PATH[lang]}#contact`}
+  active={active}
+  alternates={alternates}
+  themeMode={themeMode}
+  calm={calm}
+/>
+<main id="main" class:list={{ calm }}>
+  <slot />
+</main>
+<SiteFooter
+  lang={lang}
+  alternates={alternates}
+  year={date.getFullYear()}
+  map={footerMap}
+  themeToggle={calm}
+  themeMode={themeMode}
+/>
+
+<style>
+  /* Calm: much more room between the sections. */
+  .calm {
+    --section-gap: 184px;
+    --section-gap-sm: 128px;
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+/** The body of a case page: header, the three parts, the highlights and the pager. */
+import { CASES } from "../../data/cases"
+import { LOGOS, caseClient, type CaseKey } from "../../data/work"
+import { HOME } from "../../i18n/home"
+import { UI, type Lang } from "../../i18n/ui"
+import CaseHeader from "./CaseHeader.astro"
+import CaseHighlights from "./CaseHighlights.astro"
+import CasePager from "./CasePager.astro"
+import CaseSection from "./CaseSection.astro"
+
+interface Props {
+  current: CaseKey
+  lang?: Lang
+}
+
+const { current, lang = "en" } = Astro.props
+const item = CASES[lang][current]
+const t = HOME[lang].work
+const parts = [
+  [t.before, item.before],
+  [t.did, item.did],
+  [t.result, item.result],
+] as const
+---
+
+<article class="case wrap">
+  <CaseHeader
+    item={item}
+    client={caseClient(current, lang)}
+    logo={LOGOS[current]}
+    lang={lang}
+  />
+  {parts.map(([title, paragraphs]) => (
+    <CaseSection title={title} paragraphs={paragraphs} />
+  ))}
+  <CaseHighlights title={UI[lang].case.short} highlights={item.highlights} />
+  <CasePager current={current} lang={lang} />
+</article>
+
+<style>
+  .case {
+    padding-top: 40px;
+  }
+
+  @container site (width < 720px) {
+    .case {
+      padding-top: 24px;
+    }
+  }
+</style>

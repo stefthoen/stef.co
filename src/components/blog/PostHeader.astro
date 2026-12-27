@@ -1,0 +1,72 @@
+---
+/** Top of a post: back to the list, date and reading time, title and excerpt. */
+import type { PostSummary } from "../../data/posts"
+
+interface Props {
+  post: PostSummary
+}
+
+const { post } = Astro.props
+---
+
+<header class="post-header">
+  <p class="back">
+    <a href="/blog/" class="draw-line">
+      ← All posts
+    </a>
+  </p>
+  <p class="meta rise">
+    {post.date} · {post.read}
+  </p>
+  <h1 class="rise" style="--delay: 0.1s">
+    {post.title}
+  </h1>
+  <p class="excerpt rise" style="--delay: 0.2s">
+    {post.excerpt}
+  </p>
+</header>
+
+<style>
+  .back {
+    margin-bottom: 24px;
+  }
+
+  .back a {
+    color: var(--ink);
+  }
+
+  .meta {
+    margin-bottom: 14px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    font-size: 18px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    max-width: 980px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 76px;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .excerpt {
+    margin-bottom: 40px;
+    max-width: 720px;
+    font-size: 22px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  @container site (width < 720px) {
+    h1 {
+      font-size: 40px;
+    }
+    .excerpt {
+      font-size: 19px;
+    }
+  }
+</style>

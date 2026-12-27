@@ -1,0 +1,157 @@
+---
+/**
+ * Top of a case page: back link, sector and years, the client's name in
+ * large type with its logo, the lede in green, and role, team, period and
+ * tech in four columns.
+ */
+import { UI, type Lang } from "../../i18n/ui"
+import { HOME_PATH } from "../../lib/routes"
+import type { Case } from "../../data/cases"
+import ClientLogo from "../site/ClientLogo.astro"
+
+interface Props {
+  item: Case
+  client: string
+  logo: string | null
+  lang?: Lang
+}
+
+const { item, client, logo, lang = "en" } = Astro.props
+// A long name gets a smaller size.
+const long = client.length > 14
+const t = UI[lang].case
+const meta = [
+  [t.role, item.role],
+  [t.team, item.team],
+  [t.period, item.period],
+  [t.tech, item.tech],
+].filter(([, v]) => v)
+---
+
+<header class="case-header">
+  <p class="back">
+    <a href={`${HOME_PATH[lang]}#work`} class="draw-line">
+      {t.back}
+    </a>
+  </p>
+  <div class="title-row">
+    <div>
+      <p class="kicker rise">
+        {item.sector && `${item.sector} · `}
+        {item.years}
+      </p>
+      <h1 class:list={["rise", { long }]} style="--delay: 0.1s">
+        {client}
+      </h1>
+    </div>
+    {logo && (
+      <div class="logo">
+        <ClientLogo src={logo} size={34} alt="" />
+      </div>
+    )}
+  </div>
+  <p class="lede rise" style="--delay: 0.2s">
+    {item.lede}
+  </p>
+  <dl class="meta">
+    {meta.map(([label, value]) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </div>
+    ))}
+  </dl>
+</header>
+
+<style>
+  .back {
+    margin-bottom: 24px;
+  }
+
+  .back a {
+    color: var(--ink);
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .kicker {
+    margin-bottom: 10px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--faint);
+    font-size: 18px;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 140px;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+  }
+
+  h1.long {
+    font-size: 96px;
+    line-height: 0.95;
+  }
+
+  .logo {
+    padding-top: 20px;
+    flex-shrink: 0;
+  }
+
+  .lede {
+    margin: 24px 0 36px;
+    max-width: 900px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 38px;
+    line-height: 1.2;
+    color: var(--green);
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px 32px;
+    margin: 0 0 48px;
+  }
+
+  .meta > div {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    margin-bottom: 4px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--faint);
+  }
+
+  dd {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  @container site (width < 720px) {
+    h1 {
+      font-size: 64px;
+    }
+    h1.long {
+      font-size: 44px;
+    }
+    .lede {
+      font-size: 26px;
+    }
+    .meta {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

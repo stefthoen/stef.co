@@ -1,0 +1,96 @@
+---
+/**
+ * Previous and next case at the bottom of a case page, in the order of the
+ * work list. The first case has no previous one, the last no next one.
+ */
+import { caseClient, caseNeighbours, type CaseKey } from "../../data/work"
+import { UI, type Lang } from "../../i18n/ui"
+import { caseHref } from "../../lib/routes"
+
+interface Props {
+  current: CaseKey
+  lang?: Lang
+  /** Storybook: show the hover state on "next". */
+  hover?: boolean
+}
+
+const { current, lang = "en", hover = false } = Astro.props
+const { prev, next } = caseNeighbours(current)
+const t = UI[lang].case
+---
+
+<nav class="pager" aria-label={t.more}>
+  {prev && (
+    <a href={caseHref(prev, lang)} rel="prev">
+      <span class="label">{t.previous}</span>
+      <span class="name">← {caseClient(prev, lang)}</span>
+    </a>
+  )}
+  {next && (
+    <a
+      href={caseHref(next, lang)}
+      rel="next"
+      class:list={["next", { "is-hover": hover }]}
+    >
+      <span class="label">{t.next}</span>
+      <span class="name">{caseClient(next, lang)} →</span>
+    </a>
+  )}
+</nav>
+
+<style>
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 3px solid var(--rule);
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .label {
+    display: block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--faint);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    transition: color 0.25s;
+  }
+
+  a:is(:hover, :focus-visible, .is-hover) .name {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a:is(:hover, :focus-visible, .is-hover) .name {
+      font-style: normal;
+    }
+  }
+  :global([data-motion="reduce"])
+    a:is(:hover, :focus-visible, .is-hover)
+    .name {
+    font-style: normal;
+  }
+
+  @container site (width < 720px) {
+    .name {
+      font-size: 24px;
+    }
+  }
+</style>

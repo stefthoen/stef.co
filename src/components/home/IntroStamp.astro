@@ -1,0 +1,45 @@
+---
+/** "Introductory price / for the first three clients" as a tilted stamp. */
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+
+interface Props {
+  lang?: Lang
+}
+
+const { lang = "en" } = Astro.props
+const t = HOME[lang].services
+---
+
+<span class="stamp">
+  <span class="title">{t.intro}</span>
+  <span class="note">{t.introNote}</span>
+</span>
+
+<style>
+  .stamp {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+    padding: 3px 10px 4px;
+    transform: rotate(-3deg);
+    line-height: 1.2;
+  }
+
+  .title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .note {
+    font-size: 12px;
+  }
+</style>

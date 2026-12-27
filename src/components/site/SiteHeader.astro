@@ -1,0 +1,281 @@
+---
+/**
+ * Top of every page: the name, where I live ("Morvan, France"), the
+ * navigation, the language menu, the theme switch and the call button.
+ * Below 720px the navigation moves into a drawer behind a Menu button.
+ * Calm: only the name, the navigation, the languages and the call button;
+ * the place goes and the theme switch moves to the footer.
+ */
+import { UI, type Lang } from "../../i18n/ui"
+import { HOME_PATH, NAV_ITEMS, navHref, type NavItem } from "../../lib/routes"
+import Button from "./Button.astro"
+import LangMenu from "./LangMenu.astro"
+import ThemeToggle from "./ThemeToggle.astro"
+import type { ThemeMode } from "./theme-toggle"
+
+interface Props {
+  lang?: Lang
+  /** The page the visitor is on; marked in the navigation. */
+  active?: NavItem
+  /** Paths of this page in the other languages, for the language menu. */
+  alternates?: Partial<Record<Lang, string>>
+  /** Where "Book a call" goes. */
+  ctaHref?: string
+  /** Storybook: fixed theme in the switch. */
+  themeMode?: ThemeMode
+  /** Storybook: language menu open. */
+  langOpen?: boolean
+  /** Storybook: mobile menu open. */
+  menuOpen?: boolean
+  /** The quieter variant of the homepage. */
+  calm?: boolean
+}
+
+const {
+  lang = "en",
+  active,
+  alternates,
+  ctaHref = "#contact",
+  themeMode,
+  langOpen = false,
+  menuOpen = false,
+  calm = false,
+} = Astro.props
+const t = UI[lang]
+const navLabel = (item: NavItem) => t.nav[NAV_ITEMS.indexOf(item)]
+---
+
+<header class="site-header">
+  <site-menu class="wrap" data-open={menuOpen ? "" : undefined}>
+    <div class="bar">
+      <a href={HOME_PATH[lang]} class="name">
+        Stef Thoen
+      </a>
+      {!calm && <span class="place">{t.place}</span>}
+      <div class="right">
+        <nav aria-label={t.mainNav} class="nav">
+          {NAV_ITEMS.map((item) => (
+            <a
+              href={navHref(item, lang)}
+              class:list={["draw-line", { "is-on": item === active }]}
+              aria-current={item === active ? "page" : undefined}
+            >
+              {navLabel(item)}
+            </a>
+          ))}
+        </nav>
+        <div class="tools">
+          <LangMenu lang={lang} hrefs={alternates} open={langOpen} />
+          {!calm && (
+            <span class="wide-only">
+              <ThemeToggle lang={lang} mode={themeMode} />
+            </span>
+          )}
+          <span class="wide-only">
+            <Button href={ctaHref} size="small">
+              {t.cta}
+            </Button>
+          </span>
+          <button
+            type="button"
+            class="menu-button"
+            data-menu-button
+            data-open={t.menu}
+            data-close={t.close}
+            aria-expanded={menuOpen ? "true" : "false"}
+            aria-controls="site-drawer"
+            hidden
+          >
+            {menuOpen ? t.close : t.menu}
+          </button>
+        </div>
+      </div>
+    </div>
+    <nav id="site-drawer" aria-label={t.mainNav} class="drawer">
+      <ul>
+        {NAV_ITEMS.map((item, i) => (
+          <li>
+            <a
+              href={navHref(item, lang)}
+              aria-current={item === active ? "page" : undefined}
+            >
+              <span>{navLabel(item)}</span>
+              <span class="nr">0{i + 1}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="drawer-foot">
+        <ThemeToggle lang={lang} mode={themeMode} />
+        <Button href={ctaHref} size="small">
+          {t.cta}
+        </Button>
+      </div>
+    </nav>
+  </site-menu>
+</header>
+
+<script>
+  import "./site-menu"
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    z-index: 4;
+  }
+
+  site-menu {
+    display: block;
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .place {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--faint);
+    font-size: 15px;
+  }
+
+  .right,
+  .nav {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+
+  .nav a {
+    color: var(--ink);
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+
+  .nav a[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .menu-button {
+    font: inherit;
+    font-weight: 500;
+    height: 44px;
+    padding: 0 16px;
+    background: var(--btn);
+    color: var(--btn-ink);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .menu-button[aria-expanded="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .menu-button,
+  .drawer {
+    display: none;
+  }
+
+  /* The place goes first when the bar gets tight. */
+  @container site (width < 1180px) {
+    .place {
+      display: none;
+    }
+  }
+
+  @container site (width < 720px) {
+    .bar {
+      padding: 16px 0;
+      gap: 12px;
+    }
+    .name {
+      font-size: 22px;
+    }
+    .nav,
+    .wide-only {
+      display: none;
+    }
+    .menu-button:not([hidden]) {
+      display: inline-block;
+    }
+    site-menu[data-open] .drawer {
+      display: block;
+      transform-origin: top;
+      animation: drawer-unfold 0.25s var(--ease-out) both;
+    }
+  }
+
+  @keyframes drawer-unfold {
+    from {
+      transform: scaleY(0.6);
+      opacity: 0;
+    }
+  }
+
+  .drawer ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .drawer li {
+    border-top: 1px solid var(--line);
+  }
+
+  .drawer a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 16px 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-serif);
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .drawer a[aria-current="page"] {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .nr {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--faint);
+  }
+
+  .drawer-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0 24px;
+  }
+</style>

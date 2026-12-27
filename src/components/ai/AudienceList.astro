@@ -1,0 +1,75 @@
+---
+/**
+ * The readers of /ai: teams as the main story, founders and hiring me side
+ * by side, and work beyond development as a green band.
+ */
+import { AI, type AiText } from "../../data/ai"
+import type { Lang } from "../../i18n/ui"
+import AudienceBlock from "./AudienceBlock.astro"
+
+interface Props {
+  lang?: Lang
+  /** Storybook: other texts, to try longer ones. */
+  audiences?: AiText["audiences"]
+}
+
+const { lang = "en", audiences = AI[lang].audiences } = Astro.props
+---
+
+<section class="audiences wrap">
+  <div class="frame">
+    <div class="teams" id="teams">
+      <AudienceBlock audience={audiences.teams} variant="main" />
+    </div>
+    <div class="pair" id="founders">
+      <AudienceBlock audience={audiences.founders} />
+      <div class="second">
+        <AudienceBlock audience={audiences.hire} />
+      </div>
+    </div>
+    <div class="general">
+      <AudienceBlock audience={audiences.general} variant="band" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .frame {
+    border-top: 3px solid var(--rule);
+    margin-top: 96px;
+  }
+
+  .teams,
+  .pair {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+
+  .second {
+    border-left: 1px solid var(--line);
+    padding-left: 48px;
+  }
+
+  .general {
+    margin-top: 40px;
+  }
+
+  @container site (width < 720px) {
+    .frame {
+      margin-top: 56px;
+    }
+    .pair {
+      grid-template-columns: 1fr;
+    }
+    .second {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

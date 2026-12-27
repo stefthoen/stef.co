@@ -1,0 +1,142 @@
+---
+/**
+ * Top of /ai: the prompt types "agent-based development", the headline
+ * rises in, and next to it three agent sessions work in tmux.
+ */
+import { AI } from "../../data/ai"
+import { HOME } from "../../i18n/home"
+import type { Lang } from "../../i18n/ui"
+import Button from "../site/Button.astro"
+import TerminalBox from "../site/TerminalBox.astro"
+import TmuxPanes from "./TmuxPanes.astro"
+
+interface Props {
+  lang?: Lang
+  ctaHref?: string
+}
+
+const { lang = "en", ctaHref = "#contact" } = Astro.props
+const { hero } = AI[lang]
+const { cta } = HOME[lang].contact
+---
+
+<section class="ai-hero wrap">
+  <div>
+    <p class="prompt">
+      ${" "}
+      <span class="type" style={`--n: ${hero.prompt.length}`}>
+        {hero.prompt}
+      </span>
+      <span class="cursor" aria-hidden="true"></span>
+    </p>
+    <h1 class="rise" style="--delay: 1.6s">
+      {hero.titleLead}
+      <em>{hero.titleEm}</em>
+    </h1>
+    <p class="text rise" style="--delay: 1.8s">
+      {hero.text}
+    </p>
+    <div class="rise" style="--delay: 2s">
+      <Button href={ctaHref}>{cta}</Button>
+    </div>
+  </div>
+  <div class="panes">
+    <TerminalBox
+      title="0:coordinator 1:build* 2:grill 3:review"
+      stamp="17:12 14-Dec"
+    >
+      <TmuxPanes />
+    </TerminalBox>
+  </div>
+</section>
+
+<style>
+  .ai-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px 56px;
+    align-items: center;
+    padding-top: 48px;
+  }
+
+  .prompt {
+    margin-bottom: 18px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .type {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    animation: ai-type 1.4s steps(var(--n)) 0.4s both;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    background: var(--amber);
+    vertical-align: -0.1em;
+    margin-left: 0.1em;
+    animation: ai-blink 1s steps(1) infinite;
+  }
+
+  @keyframes ai-type {
+    from {
+      width: 0;
+    }
+    to {
+      width: calc(var(--n) * 1ch);
+    }
+  }
+
+  @keyframes ai-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      display: none;
+    }
+  }
+  :global([data-motion="reduce"]) .cursor {
+    display: none;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 76px;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+  }
+
+  em {
+    color: var(--green);
+    font-weight: 300;
+  }
+
+  .text {
+    font-size: 19px;
+    line-height: 1.6;
+    max-width: 540px;
+    margin-bottom: 28px;
+    color: var(--muted);
+  }
+
+  @container site (width < 720px) {
+    .ai-hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 28px;
+    }
+    h1 {
+      font-size: 44px;
+    }
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+/**
+ * A post in the list: date, title, excerpt and reading time. The
+ * newest post leads with a larger title; a post that is still coming is
+ * dimmed and not a link.
+ */
+import type { PostSummary } from "../../data/posts"
+
+interface Props {
+  post: PostSummary
+  lead?: boolean
+  /** Storybook: show the hover state. */
+  hover?: boolean
+}
+
+const { post, lead = false, hover = false } = Astro.props
+const Tag = post.soon || !post.href ? "div" : "a"
+---
+
+<li class:list={["post-card", { lead }]}>
+  <Tag
+    href={Tag === "a" ? post.href : undefined}
+    class:list={["row", { soon: post.soon, "is-hover": hover }]}
+  >
+    <span class="date">{post.date}</span>
+    <span>
+      <span class="title">{post.title}</span>
+      <span class="excerpt">{post.excerpt}</span>
+    </span>
+    <span class="read">{post.read}</span>
+  </Tag>
+</li>
+
+<style>
+  .post-card {
+    border-top: 1px solid var(--line);
+  }
+
+  .post-card.lead {
+    border-top-color: var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 120px;
+    gap: 6px 32px;
+    padding: 24px 0;
+    color: var(--ink);
+    text-decoration: none;
+    align-items: baseline;
+    transition: padding-left 0.25s ease;
+  }
+
+  .date {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .title {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    transition: color 0.25s;
+  }
+
+  .lead .title {
+    font-size: 44px;
+  }
+
+  .excerpt {
+    display: block;
+    max-width: 640px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .read {
+    color: var(--faint);
+    font-size: 14px;
+    text-align: right;
+  }
+
+  .soon {
+    opacity: 0.7;
+  }
+
+  .soon .date {
+    color: var(--faint);
+  }
+
+  a.row:is(:hover, :focus-visible, .is-hover) {
+    padding-left: 16px;
+  }
+
+  a.row:is(:hover, :focus-visible, .is-hover) .title {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.row:is(:hover, :focus-visible, .is-hover) {
+      padding-left: 0;
+    }
+  }
+  :global([data-motion="reduce"]) a.row:is(:hover, :focus-visible, .is-hover) {
+    padding-left: 0;
+  }
+
+  @container site (width < 720px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    .title,
+    .lead .title {
+      font-size: 26px;
+    }
+    .read {
+      text-align: left;
+    }
+  }
+</style>
