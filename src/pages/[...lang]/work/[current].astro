@@ -1,0 +1,25 @@
+---
+import CasePage from "../../../components/pages/CasePage.astro"
+import { CASES } from "../../../data/cases"
+import { CASE_ORDER, caseClient } from "../../../data/work"
+import Document from "../../../layouts/Document.astro"
+import { LANG_PATHS, inAllLangs } from "../../../lib/routes"
+
+export const getStaticPaths = () =>
+  LANG_PATHS.flatMap(({ params, props }) =>
+    CASE_ORDER.map((current) => ({
+      params: { ...params, current },
+      props: { ...props, current },
+    }))
+  )
+const { lang, current } = Astro.props
+---
+
+<Document
+  lang={lang}
+  title={caseClient(current, lang)}
+  description={CASES[lang][current].lede}
+  alternates={inAllLangs(`work/${current}/`)}
+>
+  <CasePage lang={lang} current={current} />
+</Document>

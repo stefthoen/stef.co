@@ -1,0 +1,19 @@
+---
+import AiPage from "../../components/pages/AiPage.astro"
+import { AI } from "../../data/ai"
+import { UI } from "../../i18n/ui"
+import Document from "../../layouts/Document.astro"
+import { LANG_PATHS, inAllLangs } from "../../lib/routes"
+
+export const getStaticPaths = () => LANG_PATHS
+const { lang } = Astro.props
+---
+
+<Document
+  lang={lang}
+  title={UI[lang].aiTitle}
+  description={AI[lang].hero.text}
+  alternates={inAllLangs("ai/")}
+>
+  <AiPage lang={lang} />
+</Document>

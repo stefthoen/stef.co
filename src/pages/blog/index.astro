@@ -1,0 +1,15 @@
+---
+import BlogIndexPage from "../../components/pages/BlogIndexPage.astro"
+import { COMING } from "../../data/posts"
+import Document from "../../layouts/Document.astro"
+import { allPosts, summary } from "../../lib/posts"
+
+const posts = [...(await allPosts()).map(summary), ...COMING]
+---
+
+<Document
+  title="Blog"
+  description="Notes on building with agents: what works, what broke, and the tools I made along the way."
+>
+  <BlogIndexPage posts={posts} />
+</Document>

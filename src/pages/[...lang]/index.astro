@@ -1,0 +1,13 @@
+---
+import HomePage from "../../components/pages/HomePage.astro"
+import { UI } from "../../i18n/ui"
+import Document from "../../layouts/Document.astro"
+import { HOME_PATH, LANG_PATHS } from "../../lib/routes"
+
+export const getStaticPaths = () => LANG_PATHS
+const { lang } = Astro.props
+---
+
+<Document lang={lang} description={UI[lang].description} alternates={HOME_PATH}>
+  <HomePage lang={lang} />
+</Document>

@@ -1,0 +1,23 @@
+---
+import { render } from "astro:content"
+import PostArticle from "../../components/blog/PostArticle.astro"
+import PageShell from "../../components/pages/PageShell.astro"
+import Document from "../../layouts/Document.astro"
+import { allPosts, summary } from "../../lib/posts"
+
+export const getStaticPaths = async () =>
+  (await allPosts()).map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }))
+const { post } = Astro.props
+const { Content } = await render(post)
+---
+
+<Document title={post.data.title} description={post.data.excerpt}>
+  <PageShell active="blog">
+    <PostArticle post={summary(post)}>
+      <Content />
+    </PostArticle>
+  </PageShell>
+</Document>
